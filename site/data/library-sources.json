@@ -1,0 +1,57 @@
+{
+	"note": "Public domain U.S. government publications. tools/fetch_data.py downloads each into site/library/ for offline use and writes data/library.json; one that fails to download stays a link.",
+	"docs": [
+		{
+			"id": "are-you-ready",
+			"title": "Are You Ready? An In-Depth Guide to Citizen Preparedness",
+			"by": "FEMA / Ready.gov (P-2064, 2020)",
+			"about": "Planning, kits, and what to do before, during and after each kind of disaster. Start here.",
+			"url": "https://www.ready.gov/sites/default/files/2021-03/are-you-ready-guide.pdf",
+			"page": "https://www.ready.gov/collection/are-you-ready"
+		},
+		{
+			"id": "fm-21-76-1",
+			"title": "FM 21-76-1 Multiservice Procedures for Survival, Evasion, and Recovery",
+			"by": "U.S. Army, Marine Corps, Navy, Air Force (1999)",
+			"about": "Pocket survival reference: water, food, shelter, fire, navigation, signaling, first aid.",
+			"url": "https://irp.fas.org/doddir/army/fm21-76-1.pdf"
+		},
+		{
+			"id": "fm-3-05-70",
+			"title": "FM 3-05.70 Survival (formerly FM 21-76)",
+			"by": "U.S. Army (2002)",
+			"about": "The Army survival manual: psychology, shelters, water, plants and animals, firecraft, navigation.",
+			"url": "https://biotech.law.lsu.edu/blaw/DOD/fm3-05-70.pdf"
+		},
+		{
+			"id": "nwss-1979",
+			"title": "Nuclear War Survival Skills (ORNL-5037)",
+			"by": "Cresson Kearny, Oak Ridge National Laboratory (1979, public domain edition)",
+			"about": "Expedient fallout shelters, ventilation, water and food storage, a homemade fallout meter.",
+			"url": "https://apps.dtic.mil/sti/tr/pdf/ADA328301.pdf",
+			"page": "https://www.osti.gov/biblio/5866926"
+		},
+		{
+			"id": "fema-nuc-72h",
+			"title": "Nuclear Detonation Response Guidance: Planning for the First 72 Hours",
+			"by": "FEMA (2023)",
+			"about": "What responders and the public do in the first three days after a nuclear detonation.",
+			"url": "https://www.fema.gov/sites/default/files/documents/fema_oet-72-hour-nuclear-detonation-response-guidance.pdf"
+		},
+		{
+			"id": "fema-nuc-planning",
+			"title": "Planning Guidance for Response to a Nuclear Detonation, Third Edition",
+			"by": "FEMA (2022)",
+			"about": "Damage and fallout zones, shelter and evacuation timing, the science behind 'get inside, stay inside'.",
+			"url": "https://www.fema.gov/sites/default/files/documents/fema_nuc-detonation-planning-guide.pdf"
+		}
+	],
+	"links": [
+		{ "title": "Ready.gov: build a kit", "url": "https://www.ready.gov/kit" },
+		{ "title": "Ready.gov: make a plan", "url": "https://www.ready.gov/plan" },
+		{ "title": "Ready.gov: emergency alerts", "url": "https://www.ready.gov/alerts" },
+		{ "title": "CDC: radiation emergencies", "url": "https://www.cdc.gov/radiation-emergencies/" },
+		{ "title": "American Red Cross: first aid steps", "url": "https://www.redcross.org/take-a-class/first-aid/performing-first-aid/first-aid-steps" },
+		{ "title": "FEMA: disaster assistance", "url": "https://www.disasterassistance.gov/" }
+	]
+}

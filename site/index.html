@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MM ComTech Prep</title>
+<meta name="description" content="Live threat map, bug-out level, offline survival library and quick comms. MM ComTech.">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+	<a class="brand" href="#/"><img src="icons/icon-192.png" alt="" width="28" height="28"><span>MM ComTech <b>Prep</b></span></a>
+	<nav class="tabs" aria-label="Pages">
+		<a href="#/" data-page="threats">Threats</a>
+		<a href="#/plan" data-page="plan">Bug-out plan</a>
+		<a href="#/library" data-page="library">Library</a>
+		<a href="#/comms" data-page="comms">Comms</a>
+		<a href="#/settings" data-page="settings">Settings</a>
+	</nav>
+	<span id="net" class="net" title="Connection"></span>
+</header>
+<div id="bugout" class="bugout" hidden role="alert"></div>
+<main id="app" tabindex="-1"></main>
+<footer class="foot">
+	<p>Not an official warning service. Follow orders from local officials; in an emergency call 911. Data: NWS, USGS, NIFC, FEMA, NOAA SWPC, CISA, OpenStreetMap.</p>
+	<p><a href="https://ko-fi.com/ke0tse" rel="noopener">Support MM ComTech on Ko-fi</a> · <a href="#/about">About and sources</a></p>
+</footer>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

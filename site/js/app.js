@@ -1,0 +1,97 @@
+// The app: pages by the address's #, the bug-out banner, the background check and the offline worker
+import { h, $ } from "./util.js";
+import { load } from "./store.js";
+import { LEVELS } from "./threat.js";
+import * as threats from "./pages/threats.js";
+import * as plan from "./pages/plan.js";
+import * as library from "./pages/library.js";
+import * as comms from "./pages/comms.js";
+import * as settings from "./pages/settings.js";
+import * as about from "./pages/about.js";
+
+const PAGES = { "": threats, plan, library, comms, settings, about };
+const app = $("#app");
+let current = null;
+
+function route() {
+	const name = (location.hash.replace(/^#\/?/, "").split("/")[0] || "");
+	const page = PAGES[name] || threats;
+	current?.leave?.();
+	current = page;
+	app.replaceChildren();
+	for (const a of document.querySelectorAll(".tabs a")) {
+		const on = (a.getAttribute("href").replace(/^#\/?/, "") || "") === name;
+		if (on) a.setAttribute("aria-current", "page");
+		else a.removeAttribute("aria-current");
+	}
+	page.render(app);
+	app.focus({ preventScroll: true });
+	window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+
+// The banner over every page when the level reaches the bug-out level (or a shelter warning is in force)
+let lastAlerted = 0;
+export function showBanner(report) {
+	const s = load();
+	const el = $("#bugout");
+	if (!report) {
+		el.hidden = true;
+		return;
+	}
+	const shelter = report.action?.kind === "shelter" && report.level < 5;
+	const go = report.level >= s.bugout && !shelter;
+	if (!go && !shelter) {
+		el.hidden = true;
+		return;
+	}
+	el.style.background = shelter ? "var(--l4)" : "var(--l5)";
+	el.replaceChildren(
+		h("span", {}, shelter ? `SHELTER NOW: ${report.action.event}. Stay where you are, get to the safest room.`
+			: `BUG-OUT LEVEL ${report.level} (${LEVELS[report.level].name}). ${report.action?.event ? report.action.event + ". " : ""}Go to your rally point by your planned route.`),
+		h("a", { class: "btn", href: "#/plan", style: "background:#1b0606;color:#fff;border-color:#1b0606" }, "Open the plan"),
+	);
+	el.hidden = false;
+	const key = report.level * 10 + (shelter ? 1 : 0);
+	if (key !== lastAlerted) {
+		lastAlerted = key;
+		if (s.sound) tone();
+		if (s.notify && "Notification" in window && Notification.permission === "granted") {
+			try {
+				new Notification(shelter ? "Shelter now" : "Bug-out level reached", { body: el.firstChild.textContent, icon: "icons/icon-192.png", tag: "mmct-level" });
+			} catch { /* some browsers need the worker for this */ }
+		}
+	}
+}
+
+function tone() {
+	try {
+		const ctx = new AudioContext();
+		const o = ctx.createOscillator(), g = ctx.createGain();
+		o.type = "square";
+		o.connect(g).connect(ctx.destination);
+		g.gain.value = 0.08;
+		for (let i = 0; i < 6; i++) o.frequency.setValueAtTime(i % 2 ? 660 : 880, ctx.currentTime + i * 0.25);
+		o.start();
+		o.stop(ctx.currentTime + 1.5);
+	} catch { /* no audio until the page has been touched */ }
+}
+
+// Online or not
+function net() {
+	const el = $("#net");
+	el.textContent = navigator.onLine ? "Online" : "Offline: showing saved data";
+	el.classList.toggle("off", !navigator.onLine);
+}
+window.addEventListener("online", net);
+window.addEventListener("offline", net);
+net();
+
+// The background check: every 5 minutes while the app is open, on any page
+threats.startWatch();
+
+if ("serviceWorker" in navigator) {
+	navigator.serviceWorker.register("sw.js").catch(() => { /* works without it, just not offline */ });
+}
+
+route();

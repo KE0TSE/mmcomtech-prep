@@ -1,0 +1,46 @@
+// About: how the level is worked out, and where each piece comes from
+import { h } from "../util.js";
+import { LEVELS } from "../threat.js";
+
+const SOURCES = [
+	["National Weather Service (NOAA)", "api.weather.gov", "Watches, warnings and advisories for your location and state, including civil, hazmat, nuclear plant and evacuation messages"],
+	["FEMA IPAWS archive", "OpenFEMA IpawsArchivedAlerts", "Alerts local authorities (sheriffs, police, county and state emergency management) sent to phones and broadcast for your spot"],
+	["USGS", "earthquake.usgs.gov", "Earthquakes of magnitude 2.5 and up, last 7 days"],
+	["NIFC (Interagency Fire Center)", "WFIGS current incidents and perimeters", "Active wildfires, their size, containment and outline"],
+	["FEMA", "OpenFEMA disaster declarations", "Major disaster and emergency declarations in your state, last 60 days"],
+	["NOAA Space Weather Prediction Center", "services.swpc.noaa.gov", "Geomagnetic storms and radio blackouts"],
+	["DHS", "National Terrorism Advisory System", "Bulletins and Elevated or Imminent alerts"],
+	["CISA", "Cybersecurity advisories, known exploited vulnerabilities", "National cyber threats"],
+	["FBI, Department of Justice", "National press releases", "National law enforcement news"],
+	["FAA", "Temporary flight restrictions", "Security, VIP and disaster flight restrictions in your state"],
+	["OpenStreetMap", "Map tiles, nuclear power plant locations", "The map, and plants within 50 miles"],
+];
+
+export function render(el) {
+	el.replaceChildren(
+		h("h1", {}, "How it works"),
+		h("section", { class: "card" },
+			h("h2", {}, "The threat level"),
+			h("p", {}, "Everything near your location adds points; the total picks the level. Some official warnings set the level by themselves."),
+			h("ul", {},
+				h("li", {}, "Weather Service and local authority alerts for your location: Extreme 30, Severe 18, Moderate 8, Minor 3 points. Alerts elsewhere in your state: a quarter, up to 10 in all. A local alert that has ended in the last 48 hours: a third."),
+				h("li", {}, "Wildfires: by size (2 to 30 points) and distance (×1.5 within 10 miles down to ×0.15 past 100), ×1.3 when under half contained. A fire over 100 acres within 5 miles puts the level at 4 or more."),
+				h("li", {}, "Earthquakes: by magnitude (1 to 40 points) and distance, a third after 72 hours."),
+				h("li", {}, "FEMA declarations covering your county: 12 each while the incident is open, 6 after (up to 15); elsewhere in the state 2 each (up to 6)."),
+				h("li", {}, "Space weather: geomagnetic storms G3-G5 5, 15, 30 points; radio blackouts R3-R5 3, 8, 15."),
+				h("li", {}, "DHS NTAS: an Imminent Alert 15 points, an Elevated Alert 5. Cyber, FBI, DOJ and FAA news add nothing: they aren't tied to your location."),
+				h("li", {}, "Levels: under 10 is 1, 10 to 24 is 2, 25 to 44 is 3, 45 to 69 is 4, 70 and up is 5.")),
+			h("h3", {}, "Warnings that set the level"),
+			h("p", {}, "Leave (level 5): Evacuation Immediate, Nuclear Power Plant Warning, Radiological Hazard Warning, Fire Warning, Tsunami Warning, Volcano Warning, and the same from local authorities."),
+			h("p", {}, "Shelter (level 4, and the app says stay): Shelter In Place, Tornado, Extreme Wind, Hazardous Materials, Civil Danger, Law Enforcement, Earthquake, Hurricane, Storm Surge and Flash Flood Emergency warnings, among others. Leaving during these is usually the dangerous choice."),
+			h("table", {}, h("tbody", {}, [1, 2, 3, 4, 5].map((n) => h("tr", {}, h("td", {}, `${n} ${LEVELS[n].name}`), h("td", {}, LEVELS[n].what)))))),
+		h("section", { class: "card", style: "margin-top:1rem" },
+			h("h2", {}, "Sources"),
+			h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Who"), h("th", {}, "Feed"), h("th", {}, "Used for"))),
+				h("tbody", {}, SOURCES.map((r) => h("tr", {}, r.map((c) => h("td", {}, c))))))),
+			h("p", { class: "small muted", style: "margin-top:.75rem" }, "Your location and plan stay in your browser. The app asks each source only for what it needs (your coordinates or state). Not an official warning service: always follow local officials.")),
+		h("section", { class: "card", style: "margin-top:1rem" },
+			h("h2", {}, "MM ComTech"),
+			h("p", {}, "Built by KE0TSE (Mountain Man ComTech). Radio firmware and the web flasher: ", h("a", { href: "https://ke0tse.github.io/RadioFoundry/" }, "MM ComTech flasher"), ". Support the work on ", h("a", { href: "https://ko-fi.com/ke0tse" }, "Ko-fi"), ".")),
+	);
+}
