@@ -48,6 +48,21 @@ export function skyScore(codes, temp, vis) {
 	return s;
 }
 
+// Some feeds list a sensor with the wrong position: a Loveland one drawn by Steamboat Springs, 75 miles off. One that is
+// far from the middle of its own county's others, by miles and by comparison, isn't trusted
+export function misplaced(rows, miles) {
+	const mid = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+	const by = new Map(), out = new Set();
+	for (const r of rows) if (r.county && r.lat != null && r.lon != null) by.set(r.county, [...(by.get(r.county) || []), r]);
+	for (const list of by.values()) {
+		if (list.length < 4) continue;
+		const lat = mid(list.map((r) => r.lat)), lon = mid(list.map((r) => r.lon));
+		const far = list.map((r) => miles(lat, lon, r.lat, r.lon)), usual = mid(far);
+		list.forEach((r, i) => far[i] > 50 && far[i] > 3 * usual && out.add(r.station));
+	}
+	return out;
+}
+
 const FLOOR = [
 	[/ice storm warning|blizzard warning|snow squall warning|extreme wind warning/i, 4],
 	[/winter storm warning|lake effect snow warning|avalanche warning|flash flood (warning|emergency)|dust storm warning/i, 3],

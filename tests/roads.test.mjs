@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pavement, skyScore, alertFloor, outlook, rate } from "../site/js/roads.js";
+import { misplaced, pavement, skyScore, alertFloor, outlook, rate } from "../site/js/roads.js";
 
 const now = Date.now();
 const r = (score, dist, extra = {}) => ({ kind: "pavement", score, dist, time: now - 600e3, title: "S", says: "x", ...extra });
@@ -41,6 +41,12 @@ test("all dry is dry, all ice is ice", () => {
 	assert.equal(rate([r(0, 3), r(0, 8), r(0, 12)]).n, 0);
 	assert.equal(rate([r(0, 3), r(0, 8), r(0, 12)]).trust, "good");
 	assert.equal(rate([r(3.4, 3), r(3.4, 8)]).n, 3);
+});
+test("a sensor listed far outside its county is dropped", () => {
+	const s = (station, lat, lon, county = "Larimer") => ({ station, lat, lon, county });
+	const rows = [s("a", 40.35, -104.98), s("b", 40.68, -105), s("c", 40.4, -105.08), s("d", 40.55, -105.1), s("bad", 40.49, -106.98), s("alone", 37, -107, "La Plata")];
+	const flat = (a, b, c, d) => Math.hypot((a - c) * 69, (b - d) * 53);
+	assert.deepEqual([...misplaced(rows, flat)], ["bad"]);
 });
 test("the hours ahead", () => {
 	const p = (shortForecast, temperature, value) => ({ shortForecast, temperature, probabilityOfPrecipitation: { value }, startTime: "x" });
