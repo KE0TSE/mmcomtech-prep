@@ -30,14 +30,26 @@ jobs:
       # The library and the plant list change rarely: kept for the week, so the hourly runs don't download them again
       - id: week
         run: echo "n=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             site/library
             site/data/nuclear.json
-          key: weekly-${{ steps.week.outputs.n }}-${{ hashFiles('site/data/library-sources.json') }}
+          key: weekly-${{ steps.week.outputs.n }}-${{ hashFiles('site/data/library-sources.json') }}-${{ github.run_id }}
+          restore-keys: |
+            weekly-${{ steps.week.outputs.n }}-${{ hashFiles('site/data/library-sources.json') }}-
+            weekly-
       - name: Fetch the national feeds, nuclear plants and library
+        id: fetch
         run: python3 tools/fetch_data.py
+      # Saved only when this run got something new, so a source that failed never replaces a good copy
+      - if: steps.fetch.outputs.new == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            site/library
+            site/data/nuclear.json
+          key: weekly-${{ steps.week.outputs.n }}-${{ hashFiles('site/data/library-sources.json') }}-${{ github.run_id }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

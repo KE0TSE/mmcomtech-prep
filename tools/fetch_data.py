@@ -15,6 +15,7 @@ Each source is fetched on its own: one that fails is reported in the file and th
 import email.utils
 import html
 import json
+import os
 import pathlib
 import re
 import sys
@@ -179,6 +180,9 @@ def nuclear():
     return sorted(plants, key=lambda p: p["name"])
 
 
+NEW = []  # what this run downloaded that the cache didn't have
+
+
 def library():
     src = json.loads((SITE / "data" / "library-sources.json").read_text())
     out_dir = SITE / "library"
@@ -197,6 +201,8 @@ def library():
                     print(f"library: {d['id']}: {url}: {e}", file=sys.stderr)
             if not body.startswith(b"%PDF"):
                 raise ValueError("no copy answered")
+            if not path.exists():
+                NEW.append(d["id"])
             path.write_bytes(body)
             d["file"] = f"library/{d['id']}.pdf"
             d["bytes"] = len(body)
@@ -254,6 +260,7 @@ def main():
     try:
         if not kept_plants(data):
             (data / "nuclear.json").write_text(json.dumps({"updated": national["updated"], "plants": nuclear()}, indent=1))
+            NEW.append("nuclear")
     except Exception as e:
         print(f"nuclear: {e}", file=sys.stderr)
         if not (data / "nuclear.json").exists():
@@ -262,6 +269,9 @@ def main():
     if "--no-library" not in sys.argv:
         (data / "library.json").write_text(json.dumps(library(), indent=1))
     print(json.dumps(national["sources"], indent=1))
+    if NEW and os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write("new=true\n")
 
 
 if __name__ == "__main__":
