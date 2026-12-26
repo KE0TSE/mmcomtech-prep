@@ -2,6 +2,7 @@
 import { h, ago, when, bearing, esc } from "../util.js";
 import { load } from "../store.js";
 import * as feeds from "../feeds.js";
+import * as R from "../reports.js";
 import { ROAD, alertFloor, outlook, rate } from "../roads.js";
 
 const COLORS = ["#34d399", "#3aa0ff", "#facc15", "#fb923c", "#f87171"];
@@ -108,7 +109,7 @@ function show(out, p, place, read, alerts, hours, r, next) {
 	const warn = alerts.items.filter((a) => alertFloor(a.event));
 	const box = h("div", { id: "roadmap", role: "region", "aria-label": "Road sensors map" });
 	out.replaceChildren(h("div", { class: "grid cols-main" },
-		h("div", { class: "grid" }, now, h("section", { class: "card" }, h("h2", {}, "Sensor map"), box)),
+		h("div", { class: "grid" }, now, h("section", { class: "card" }, h("h2", {}, "Sensor map"), box, R.wasOff() ? "" : h("p", { class: "small muted" }, "A green ring is a report from a trusted reporter. It isn't part of the rating."))),
 		h("div", { class: "grid" },
 			warn.length ? h("section", { class: "card" }, h("h2", {}, "Warnings that affect driving"), h("ul", { class: "feed" }, warn.map((a) => h("li", {}, h("b", {}, a.event), h("div", { class: "small muted" }, a.ends ? `Until ${when(a.ends)}` : ""), a.instruction ? h("p", { class: "small" }, a.instruction) : "")))) : "",
 			list)));
@@ -120,6 +121,7 @@ function show(out, p, place, read, alerts, hours, r, next) {
 	window.L.circleMarker([p.lat, p.lon], { radius: 8, color: "#fff", weight: 2, fillColor: "#3aa0ff", fillOpacity: 1 }).bindPopup(esc(p.label)).addTo(map);
 	for (const x of [...rows].reverse()) window.L.circleMarker([x.lat, x.lon], { radius: x.kind === "pavement" ? 9 : 6, color: "#0b1220", weight: 1.5, fillColor: x.score == null ? "#64748b" : COLORS[Math.round(x.score)], fillOpacity: 0.95 })
 		.bindPopup(`<b>${esc(x.title)}</b><br>${esc(line(x))}<br>${esc(ago(x.time))}`).addTo(map);
+	R.trustedOn(map, window.L.layerGroup().addTo(map), p.lat, p.lon, 60);
 }
 
 const SKY = [[/FZRA|FZDZ/, "freezing rain"], [/PL/, "sleet"], [/UP/, "unknown icy precipitation"], [/BLSN|DRSN/, "blowing snow"], [/\+SN/, "heavy snow"], [/-SN/, "light snow"], [/SN|SG|GS/, "snow"], [/FZFG/, "freezing fog"], [/RA|DZ/, "rain"]];

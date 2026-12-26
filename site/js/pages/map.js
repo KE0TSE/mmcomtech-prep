@@ -12,9 +12,9 @@ const LAYERS = [
 	["alerts", "Weather alerts", "#f59e0b", true], ["radar", "Weather radar", "#22c55e", false], ["fire", "Wildfires", "#fb923c", true],
 	["quake", "Earthquakes", "#c084fc", true], ["volcano", "Volcanoes", "#f43f5e", true], ["storm", "Hurricanes", "#38bdf8", true],
 	["tfr", "Flight restrictions", "#94a3b8", false], ["nuclear", "Nuclear plants", "#34d399", false],
-	["local", "Local alerts (a day old)", "#fda4af", false], ...(R.wasOn() ? [["people", "Reports from Locals (not verified)", "#fef08a", true]] : []), ["mine", "Home and rally points", "#3aa0ff", true],
+	["local", "Local alerts (a day old)", "#fda4af", false], ...(R.wasOff() ? [] : [["trusted", "Trusted reporters", R.RING, true], ["people", "Other local reports (not verified)", "#fef08a", true]]), ["mine", "Home and rally points", "#3aa0ff", true],
 ];
-let root = null, map = null, groups = {}, timer = null, items = [], filter = "all", at = 0, status = {}, run = 0, listEl = null, noteEl = null;
+let root = null, map = null, groups = {}, timer = null, items = [], locals = [], filter = "all", at = 0, status = {}, run = 0, listEl = null, noteEl = null;
 
 const shown = () => ({ ...Object.fromEntries(LAYERS.map(([k, , , on]) => [k, on])), ...(load().mapLayers || {}) });
 
@@ -54,6 +54,15 @@ export function render(el) {
 	}
 	map.on("click", atPoint);
 	home();
+	if (groups.trusted) R.follow(map, R.everywhere, (all) => {
+		for (const k of ["trusted", "people"]) groups[k].clearLayers();
+		locals = [];
+		for (const r of all) {
+			const layer = R.mark(r).addTo(groups[r.trusted ? "trusted" : "people"]), K = R.KINDS[r.kind] || R.KINDS.other;
+			if (r.trusted) locals.push({ k: "trusted", rank: 58, layer, lat: r.lat, lon: r.lon, title: r.type && r.type !== "Other" ? r.type : K.name, sub: `${r.text} · ${ago(r.seen)}` });
+		}
+		if (items.length || locals.length) list();
+	});
 	refresh();
 	timer = setInterval(() => navigator.onLine && !document.hidden && refresh(), EVERY);
 }
@@ -153,10 +162,6 @@ async function refresh() {
 			return r;
 		},
 	};
-	if (R.wasOn()) R.everywhere().then((all) => draw("people", (g) => all.filter((r) => !r.cleared).forEach((r) => {
-		const K = R.KINDS[r.kind] || R.KINDS.other;
-		dot(r, 6, K.color).bindPopup(pop(`${K.name}${r.type ? `: ${r.type}` : ""}`, [r.text, r.where, `${ago(r.seen)} · ${R.trustNote(r)}`])).addTo(g);
-	}))).catch(() => { /* the rest of the map goes on */ });
 	draw("radar", (g) => L.tileLayer("https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png", { opacity: 0.6, maxZoom: 17, maxNativeZoom: 12, attribution: "Radar: Iowa Environmental Mesonet" }).addTo(g));
 
 	function draw(k, fn) {
@@ -188,12 +193,13 @@ async function refresh() {
 }
 
 function list() {
-	const kinds = [["all", "All"], ["alerts", "Weather"], ["fire", "Fires"], ["quake", "Quakes"], ["volcano", "Volcanoes"], ["storm", "Hurricanes"]].filter(([k]) => k === "all" || items.some((i) => i.k === k));
+	const all = [...items, ...locals].sort((a, b) => b.rank - a.rank);
+	const kinds = [["all", "All"], ["alerts", "Weather"], ["fire", "Fires"], ["quake", "Quakes"], ["volcano", "Volcanoes"], ["storm", "Hurricanes"], ["trusted", "Trusted reporters"]].filter(([k]) => k === "all" || all.some((i) => i.k === k));
 	if (!kinds.some(([k]) => k === filter)) filter = "all";
-	const pick = items.filter((i) => filter === "all" || i.k === filter);
+	const pick = all.filter((i) => filter === "all" || i.k === filter);
 	const color = Object.fromEntries(LAYERS.map(([k, , c]) => [k, c]));
 	listEl.replaceChildren(
-		h("div", { class: "row chips" }, kinds.map(([k, t]) => h("button", { class: `small${k === filter ? " on" : ""}`, "aria-pressed": String(k === filter), onclick: () => { filter = k; list(); } }, `${t} ${k === "all" ? items.length : items.filter((i) => i.k === k).length}`))),
+		h("div", { class: "row chips" }, kinds.map(([k, t]) => h("button", { class: `small${k === filter ? " on" : ""}`, "aria-pressed": String(k === filter), onclick: () => { filter = k; list(); } }, `${t} ${k === "all" ? all.length : all.filter((i) => i.k === k).length}`))),
 		pick.length ? h("ul", { class: "feed" }, pick.slice(0, 60).map((i) => h("li", {}, h("button", { class: "linkish", onclick: () => go(i) }, h("span", { class: "dot", style: `background:${color[i.k]}` }), h("span", {}, h("b", {}, i.title), h("span", { class: "small muted" }, i.sub || ""))))))
 			: h("p", { class: "muted small" }, "Nothing major right now."),
 		pick.length > 60 ? h("p", { class: "small muted" }, `And ${pick.length - 60} more on the map.`) : "");

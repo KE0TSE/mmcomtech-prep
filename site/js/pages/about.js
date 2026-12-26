@@ -5,7 +5,7 @@ import { LEVELS } from "../threat.js";
 const SOURCES = [
 	["USGS and NHC", "Elevated volcanoes; active hurricanes", "Live map"],
 	["Iowa Environmental Mesonet", "NEXRAD radar; state highway pavement sensors (RWIS); airport weather stations", "Live map, Roads"],
-	["People near you", "Reports from Locals, on MM ComTech's own service", "What locals say they see. Not verified, and never part of the threat level or the road rating"],
+	["People near you", "Reports from Locals, on MM ComTech's own service", "What locals say they see. Trusted reporters' also show on the Threats, Live map and Roads maps, with a green ring. Never part of the threat level or the road rating"],
 	["Your own SkywarnPlus-NG node", "Its public alert list, if you add its address", "My node; stands in when the Weather Service doesn't answer"],
 	["National Weather Service (NOAA)", "api.weather.gov", "Watches, warnings and advisories for your location and state, including civil, hazmat, nuclear plant and evacuation messages"],
 	["FEMA IPAWS archive", "OpenFEMA IpawsArchivedAlerts", "Alerts local authorities (sheriffs, police, county and state emergency management) sent to phones and broadcast for your spot, published 24 hours late"],

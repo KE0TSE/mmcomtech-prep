@@ -1,7 +1,7 @@
 // Offline: the app itself is kept on install and refreshed on each visit; the agencies' live data always comes fresh (the app
 // keeps its own last check and says how old it is); map tiles you have
 // looked at are kept (up to TILE_MAX); library documents are kept only when you save them (library.js, its own cache)
-const VERSION = "v11";
+const VERSION = "v12";
 const APP = `mmct-app-${VERSION}`;
 const DATA = "mmct-site-data";
 const TILES = "mmct-tiles";

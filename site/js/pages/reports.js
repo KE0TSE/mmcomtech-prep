@@ -1,6 +1,6 @@
 // Reports from Locals: a form for what people see near them, and the list and map of what others sent. Unverified, and
 // kept apart from the threat level
-import { h, ago, when, bearing, esc } from "../util.js";
+import { h, ago, when, bearing } from "../util.js";
 import { load } from "../store.js";
 import { zipLookup } from "../feeds.js";
 import * as R from "../reports.js";
@@ -132,8 +132,7 @@ function list() {
 				: h("p", { class: "muted" }, at ? `Nothing ${trustedOnly ? "from trusted reporters" : "reported"} within ${radius} miles. That doesn't mean nothing is happening.` : "Loading…"),
 		at && place ? h("p", { class: "small muted", style: "margin-top:.5rem" }, `Updated ${when(at)}. Refreshes every 2 minutes.`) : "");
 	layer?.clearLayers();
-	if (map) for (const r of [...show].reverse()) L.circleMarker([r.lat, r.lon], { radius: 9, color: "#0b1220", weight: 1.5, fillColor: kind(r).color, fillOpacity: r.cleared ? 0.35 : 0.95 })
-		.bindPopup(`<b>${esc(kind(r).name)}${r.type ? `: ${esc(r.type)}` : ""}</b><br>${esc(r.text)}<br>${esc(ago(r.seen))} · ${esc(R.trustNote(r))}`).addTo(layer);
+	if (map) for (const r of [...show].reverse()) R.mark(r).addTo(layer);
 }
 
 function row(r, own) {

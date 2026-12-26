@@ -1,6 +1,6 @@
 // Reports from Locals: the service (service/reports.js, on MM ComTech's Cloudflare Worker) and what each kind is called.
 // The spot sent when looking for reports is rounded to a tenth of a degree, about 7 miles; the page sorts by distance
-import { miles } from "./util.js";
+import { ago, esc, miles } from "./util.js";
 
 export const API = "https://mmcomtech-builds.call-sign-ke0tse.workers.dev/v1/reports";
 export const KINDS = {
@@ -57,6 +57,8 @@ export async function near(lat, lon, radius) {
 	const j = await ask(`?lat=${lat.toFixed(1)}&lon=${lon.toFixed(1)}&miles=${radius + 10}`);
 	return j.reports.map((r) => ({ ...r, dist: miles(lat, lon, r.lat, r.lon) })).filter((r) => r.dist <= radius).sort((a, b) => b.at - a.at);
 }
+// Known to be off: until the service has answered, the maps leave room for its reports
+export const wasOff = () => read(CFG, null) === false;
 export const everywhere = async () => (await ask("")).reports;
 
 // A trusted reporter's code, kept on this device only (not in the plan that Settings exports)
@@ -68,6 +70,40 @@ export async function saveCode(c) {
 	write(CODE, c.trim());
 }
 export const trustNote = (r) => (r.trusted ? "Trusted reporter" : "Not verified");
+
+// A report on a map. A trusted reporter's has a green ring and is a little bigger
+export const RING = "#34d399";
+export function mark(r, L = window.L) {
+	const K = KINDS[r.kind] || KINDS.other;
+	return L.circleMarker([r.lat, r.lon], { radius: r.trusted ? 10 : 7, color: r.trusted ? RING : "#0b1220", weight: r.trusted ? 3.5 : 1.5, fillColor: K.color, fillOpacity: r.cleared ? 0.35 : 0.95 })
+		.bindPopup(`<b>${esc(K.name)}${r.type ? `: ${esc(r.type)}` : ""}</b><br>${esc(r.text)}${r.where ? `<br>${esc(r.where)}` : ""}<br>${esc(ago(r.seen))} · ${r.trusted ? "✓ " : ""}${esc(trustNote(r))}`);
+}
+
+// Runs show(reports) now and every 2 minutes for as long as the map is open, but only when something changed, so an
+// open popup isn't closed for nothing. When the service doesn't answer, the map keeps what it has
+export function follow(map, get, show) {
+	let was = null, gone = false;
+	const tick = async () => {
+		if (!navigator.onLine || document.hidden) return;
+		try {
+			const list = (await get()).filter((r) => !r.cleared), now = JSON.stringify(list.map((r) => [r.id, r.trusted]));
+			if (gone || now === was) return;
+			was = now;
+			show(list);
+		} catch { /* the rest of the map goes on */ }
+	};
+	tick();
+	const timer = setInterval(tick, 2 * 60e3);
+	map.on("unload", () => {
+		gone = true;
+		clearInterval(timer);
+	});
+}
+// Trusted reporters' reports within so many miles, kept up to date in a map's layer
+export const trustedOn = (map, group, lat, lon, radius) => wasOff() || follow(map, () => near(lat, lon, radius), (list) => {
+	group.clearLayers();
+	for (const r of list) if (r.trusted) mark(r).addTo(group);
+});
 
 export const mine = () => read(MINE, {});
 export async function send(report) {

@@ -147,7 +147,7 @@ function draw() {
 			h("a", { class: "btn", href: "#/about" }, "How the level works")),
 		h("p", { id: "status", class: "status", style: "margin-top:.5rem" }, statusLine()));
 
-	const legend = h("div", { class: "legend" }, Object.entries({ weather: "Alerts", fire: "Wildfires", quake: "Earthquakes", nuclear: "Nuclear plants", rally: "Rally points" })
+	const legend = h("div", { class: "legend" }, Object.entries({ weather: "Alerts", fire: "Wildfires", quake: "Earthquakes", nuclear: "Nuclear plants", rally: "Rally points", ...(R.wasOff() ? {} : { trusted: "Trusted reporters" }) })
 		.map(([k, label]) => h("label", { class: "inline" }, h("input", { type: "checkbox", checked: true, onchange: (e) => toggle(k, e.target.checked) }), label)));
 	const mapCard = h("section", { class: "card" }, h("div", { class: "row", style: "margin-bottom:.5rem" }, h("h2", { style: "margin:0" }, "Your area"), h("span", { style: "flex:1" }), h("a", { class: "btn", href: "#/map" }, "Open the live US map")),
 		h("div", { id: "map", role: "region", "aria-label": "Threat map" }), legend);
@@ -292,10 +292,11 @@ function drawMap() {
 	if (!el || !window.L) return;
 	map = L.map(el, { zoomControl: true }).setView([s.home.lat, s.home.lon], 8);
 	L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 17, attribution: "© OpenStreetMap contributors" }).addTo(map);
-	layers = { weather: L.layerGroup(), fire: L.layerGroup(), quake: L.layerGroup(), nuclear: L.layerGroup(), rally: L.layerGroup() };
+	layers = { weather: L.layerGroup(), fire: L.layerGroup(), quake: L.layerGroup(), nuclear: L.layerGroup(), rally: L.layerGroup(), trusted: L.layerGroup() };
 	for (const g of Object.values(layers)) g.addTo(map);
 	L.circleMarker([s.home.lat, s.home.lon], { radius: 8, color: "#fff", weight: 2, fillColor: "#3aa0ff", fillOpacity: 1 }).bindPopup(s.home.label || "Home").addTo(map);
 	L.circle([s.home.lat, s.home.lon], { radius: s.radius * 1609.34, color: "#3aa0ff", weight: 1, fill: false, dashArray: "4 6" }).addTo(map);
+	R.trustedOn(map, layers.trusted, s.home.lat, s.home.lon, s.radius);
 	const src = report.sources || {};
 
 	for (const a of src.weather?.items || []) {
