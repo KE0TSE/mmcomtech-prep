@@ -29,6 +29,14 @@ async function save(url) {
 	await c.put(abs, r);
 }
 
+// Why a save failed, in plain words, with the room the browser gives this site
+async function why(err) {
+	const e = await navigator.storage?.estimate?.().catch(() => null);
+	const left = e?.quota ? Math.round((e.quota - e.usage) / 1048576) : null;
+	if (err.name === "QuotaExceededError") return `this browser is out of room for the site${left != null ? ` (about ${left} MB left)` : ""}`;
+	return navigator.onLine ? `${err.message}${left != null ? `; about ${left} MB of room left` : ""}` : "no connection";
+}
+
 export async function render(el) {
 	const lib = await docs().catch(() => ({ docs: [], links: [] }));
 	const msg = h("p", { class: "small", "aria-live": "polite" });
@@ -49,7 +57,7 @@ export async function render(el) {
 							await save(src(d));
 							msg.textContent = `Saved ${d.title}.`;
 						} catch (err) {
-							msg.textContent = `Couldn't save it (${err.message}). Open it and use your browser's Save instead.`;
+							msg.textContent = `Couldn't save it (${await why(err)}). Open it and use your browser's Save instead.`;
 						}
 						fill();
 					} }, "Save offline")));
@@ -60,6 +68,7 @@ export async function render(el) {
 		all.disabled = true;
 		let n = 0;
 		const failed = [];
+		let reason = "";
 		// Ask the browser not to clear the manuals when the device runs low on space
 		await navigator.storage?.persist?.().catch(() => false);
 		const mine = (lib.docs || []).filter((d) => d.file);
@@ -67,11 +76,12 @@ export async function render(el) {
 			msg.textContent = `Saving ${++n} of ${mine.length}: ${d.title}…`;
 			try {
 				if (!(await saved(src(d)))) await save(src(d));
-			} catch {
+			} catch (err) {
 				failed.push(d.title);
+				reason = await why(err);
 			}
 		}
-		msg.textContent = failed.length ? `Not saved: ${failed.join("; ")}. Check your connection and free space, then try again.`
+		msg.textContent = failed.length ? `Not saved: ${failed.join("; ")}. Reason: ${reason}. You can open each one and use your browser's Save instead.`
 			: "Done. Saved documents open with no connection.";
 		all.disabled = false;
 		fill();

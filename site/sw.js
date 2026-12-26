@@ -1,7 +1,7 @@
 // Offline: the app itself is kept on install and refreshed on each visit; the agencies' live data always comes fresh (the app
 // keeps its own last check and says how old it is); map tiles you have
 // looked at are kept (up to TILE_MAX); library documents are kept only when you save them (library.js, its own cache)
-const VERSION = "v4";
+const VERSION = "v5";
 const APP = `mmct-app-${VERSION}`;
 const DATA = "mmct-site-data";
 const TILES = "mmct-tiles";
@@ -59,6 +59,9 @@ self.addEventListener("fetch", (e) => {
 		const lib = await caches.open("mmct-library");
 		const saved = await lib.match(req.url);
 		if (saved && saved.type !== "opaque") return saved;
+
+		// Any other library document goes straight through: only "Save offline" keeps one, so none is stored twice
+		if (url.origin === location.origin && url.pathname.includes("/library/")) return fetch(req);
 
 		// The app: the network first so a new version shows at once, the kept copy offline
 		if (url.origin === location.origin && !url.pathname.includes("/data/")) {
