@@ -59,16 +59,26 @@ export async function near(lat, lon, radius) {
 }
 export const everywhere = async () => (await ask("")).reports;
 
+// A trusted reporter's code, kept on this device only (not in the plan that Settings exports)
+const CODE = "mmct-prep-reports-code";
+export const code = () => read(CODE, "");
+export const forgetCode = () => write(CODE, "");
+export async function saveCode(c) {
+	await ask("/code", { code: c });
+	write(CODE, c.trim());
+}
+export const trustNote = (r) => (r.trusted ? "Trusted reporter" : "Not verified");
+
 export const mine = () => read(MINE, {});
 export async function send(report) {
-	const j = await ask("", report);
+	const j = await ask("", { ...report, code: code() });
 	const keep = Object.fromEntries(Object.entries(mine()).filter(([, v]) => Date.now() - v.at < 5 * 86400e3));
 	write(MINE, { ...keep, [j.report.id]: { token: j.token, at: Date.now() } });
 	return j;
 }
 export const vote = (id, v, turnstile) => ask("/vote", { id, vote: v, turnstile });
 export const remove = (id) => ask("/remove", { id, token: mine()[id]?.token || "" });
-export const owner = (key, op, id = "") => ask("/owner", { key, op, id });
+export const owner = (key, op, id = "", name = "") => ask("/owner", { key, op, id, name });
 
 // Cloudflare's robot check, drawn in the box given. Most people only see it tick itself
 let script = null;

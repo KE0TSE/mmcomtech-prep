@@ -264,7 +264,7 @@ function localsCard() {
 	const { lat, lon } = report.place;
 	R.near(lat, lon, 25).then((list) => {
 		const open = list.filter((r) => !r.cleared);
-		box.replaceChildren(open.length ? h("ul", { class: "feed" }, open.slice(0, 4).map((r) => h("li", {}, h("span", { class: "dot", style: `background:${(R.KINDS[r.kind] || R.KINDS.other).color}` }), " ", h("b", {}, r.type && r.type !== "Other" ? r.type : (R.KINDS[r.kind] || R.KINDS.other).name), h("div", { class: "small" }, r.text), h("div", { class: "small muted" }, `Not verified · ${ago(r.seen)}`))))
+		box.replaceChildren(open.length ? h("ul", { class: "feed" }, open.slice(0, 4).map((r) => h("li", {}, h("span", { class: "dot", style: `background:${(R.KINDS[r.kind] || R.KINDS.other).color}` }), " ", h("b", {}, r.type && r.type !== "Other" ? r.type : (R.KINDS[r.kind] || R.KINDS.other).name), h("div", { class: "small" }, r.text), h("div", { class: "small muted" }, `${R.trustNote(r)} · ${ago(r.seen)}`))))
 			: h("p", { class: "small muted" }, "Nothing reported within 25 miles."));
 	}).catch((e) => box.replaceChildren(h("p", { class: "small muted" }, e.message)));
 	return h("section", { class: "card" }, h("h2", {}, "Reports from Locals"), box, h("a", { class: "btn", href: "#/reports", style: "margin-top:.5rem" }, "See all or report something"));

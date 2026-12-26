@@ -155,7 +155,7 @@ async function refresh() {
 	};
 	if (R.wasOn()) R.everywhere().then((all) => draw("people", (g) => all.filter((r) => !r.cleared).forEach((r) => {
 		const K = R.KINDS[r.kind] || R.KINDS.other;
-		dot(r, 6, K.color).bindPopup(pop(`${K.name}${r.type ? `: ${r.type}` : ""}`, [r.text, r.where, `${ago(r.seen)} · from a local, not verified`])).addTo(g);
+		dot(r, 6, K.color).bindPopup(pop(`${K.name}${r.type ? `: ${r.type}` : ""}`, [r.text, r.where, `${ago(r.seen)} · ${R.trustNote(r)}`])).addTo(g);
 	}))).catch(() => { /* the rest of the map goes on */ });
 	draw("radar", (g) => L.tileLayer("https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png", { opacity: 0.6, maxZoom: 17, maxNativeZoom: 12, attribution: "Radar: Iowa Environmental Mesonet" }).addTo(g));
 

@@ -7,7 +7,7 @@ import * as R from "../reports.js";
 
 const EVERY = 2 * 60e3;
 let root = null, map = null, layer = null, pin = null, timer = null, run = 0;
-let place = null, radius = 50, filter = "", items = [], at = 0, choosing = false;
+let place = null, radius = 50, filter = "", trustedOnly = false, items = [], at = 0, choosing = false;
 let ui = {};
 
 export async function render(el) {
@@ -63,7 +63,7 @@ function draw() {
 	root.replaceChildren(
 		h("div", { class: "row map-head" }, h("h1", { style: "margin:0" }, "Reports from Locals"), h("span", { style: "flex:1" }),
 			h("button", { class: "primary", onclick: () => { ui.form.open = true; ui.form.scrollIntoView({ behavior: "smooth", block: "start" }); } }, "Report something")),
-		h("div", { class: "note" }, h("b", {}, "In an emergency, call 911. "), "Nobody here sends help. These reports come from the public and nobody has checked them, so they don't change your threat level."),
+		h("div", { class: "note" }, h("b", {}, "In an emergency, call 911. "), "Nobody here sends help. These reports come from the public and nobody has checked them, so they don't change your threat level. ", h("b", {}, "Trusted reporter"), " means MM ComTech knows the sender. It isn't an official source."),
 		h("div", { class: "row", style: "margin-bottom:.75rem" }, h("span", {}, "Near ", ui.where),
 			h("select", { "aria-label": "Distance", onchange: (e) => { radius = Number(e.target.value); if (place) refresh(); } }, [10, 25, 50, 100, 200].map((n) => h("option", { value: n, selected: n === radius }, `Within ${n} miles`))),
 			h("button", { onclick: () => locate(setPlace) }, "Use my location"), zip, h("button", { onclick: byZip }, "Go")),
@@ -123,16 +123,17 @@ function list() {
 	if (!ui.list) return;
 	const kinds = Object.keys(R.KINDS).filter((k) => items.some((r) => r.kind === k));
 	if (filter && !kinds.includes(filter)) filter = "";
-	const show = items.filter((r) => !filter || r.kind === filter), mine = R.mine();
+	const show = items.filter((r) => (!filter || r.kind === filter) && (!trustedOnly || r.trusted)), mine = R.mine();
 	ui.list.replaceChildren(
 		kinds.length > 1 ? h("div", { class: "row chips" }, ["", ...kinds].map((k) => h("button", { class: k === filter ? "on" : "", "aria-pressed": String(k === filter), onclick: () => { filter = k; list(); } }, k ? R.KINDS[k].name : "All"))) : "",
+		items.some((r) => r.trusted) || trustedOnly ? h("label", { class: "inline small", style: "margin-bottom:.5rem" }, h("input", { type: "checkbox", checked: trustedOnly, onchange: (e) => { trustedOnly = e.target.checked; list(); } }), "Trusted reporters only") : "",
 		!place ? h("p", {}, "Set your location above to see reports near you.")
 			: show.length ? h("ul", { class: "feed", style: "max-height:520px" }, show.map((r) => row(r, mine[r.id])))
-				: h("p", { class: "muted" }, at ? `Nothing reported within ${radius} miles. That doesn't mean nothing is happening.` : "Loading…"),
+				: h("p", { class: "muted" }, at ? `Nothing ${trustedOnly ? "from trusted reporters" : "reported"} within ${radius} miles. That doesn't mean nothing is happening.` : "Loading…"),
 		at && place ? h("p", { class: "small muted", style: "margin-top:.5rem" }, `Updated ${when(at)}. Refreshes every 2 minutes.`) : "");
 	layer?.clearLayers();
 	if (map) for (const r of [...show].reverse()) L.circleMarker([r.lat, r.lon], { radius: 9, color: "#0b1220", weight: 1.5, fillColor: kind(r).color, fillOpacity: r.cleared ? 0.35 : 0.95 })
-		.bindPopup(`<b>${esc(kind(r).name)}${r.type ? `: ${esc(r.type)}` : ""}</b><br>${esc(r.text)}<br>${esc(ago(r.seen))} · not verified`).addTo(layer);
+		.bindPopup(`<b>${esc(kind(r).name)}${r.type ? `: ${esc(r.type)}` : ""}</b><br>${esc(r.text)}<br>${esc(ago(r.seen))} · ${esc(R.trustNote(r))}`).addTo(layer);
 }
 
 function row(r, own) {
@@ -152,10 +153,10 @@ function row(r, own) {
 		}
 	} }, label);
 	return h("li", {},
-		h("div", {}, h("span", { class: "dot", style: `background:${kind(r).color}` }), " ", h("b", {}, r.type && r.type !== "Other" ? r.type : kind(r).name), h("span", { class: "small muted" }, ` · ${kind(r).name}`), r.cleared ? h("span", { class: "tag ok", style: "margin-left:.4rem" }, "Cleared") : ""),
+		h("div", {}, h("span", { class: "dot", style: `background:${kind(r).color}` }), " ", h("b", {}, r.type && r.type !== "Other" ? r.type : kind(r).name), h("span", { class: "small muted" }, ` · ${kind(r).name}`), r.trusted ? h("span", { class: "tag trust", style: "margin-left:.4rem" }, "✓ Trusted reporter") : "", r.cleared ? h("span", { class: "tag ok", style: "margin-left:.4rem" }, "Cleared") : ""),
 		h("div", {}, r.text),
 		h("div", { class: "small muted" }, [r.where, `about ${Math.max(1, Math.round(r.dist))} mi ${bearing(place.lat, place.lon, r.lat, r.lon)}`, `seen ${ago(r.seen)}`].filter(Boolean).join(" · ")),
-		h("div", { class: "small muted" }, `Not verified${r.still ? ` · ${r.still} ${r.still === 1 ? "other person says" : "others say"} it's still going on` : ""}${r.clear && !r.cleared ? ` · ${r.clear} ${r.clear === 1 ? "says" : "say"} it's over` : ""}`),
+		h("div", { class: "small muted" }, `${R.trustNote(r)}${r.still ? ` · ${r.still} ${r.still === 1 ? "other person says" : "others say"} it's still going on` : ""}${r.clear && !r.cleared ? ` · ${r.clear} ${r.clear === 1 ? "says" : "say"} it's over` : ""}`),
 		h("div", { class: "row chips", style: "margin:.35rem 0 0" },
 			own ? h("button", { class: "small", onclick: async () => {
 				if (!confirm("Take back your report?")) return;
@@ -233,28 +234,55 @@ function formCard() {
 			h("label", { for: "lr-text" }, "What did you see?"), text, h("div", { class: "row" }, hint, h("span", { style: "flex:1" }), count),
 			h("p", { class: "small" }, h("b", {}, "Keep people safe: "), "report what you saw yourself. No names, plates, house numbers, phone numbers or descriptions of a person. Everyone can read this."),
 			h("label", { class: "inline" }, ok, "I saw this myself, and I've called 911 if someone is in danger."),
-			h("div", { style: "margin:.75rem 0" }, btn), box, msg,
+			h("div", { style: "margin:.75rem 0" }, btn), box, msg, codeBox(),
 			h("p", { class: "small muted" }, "No account or name needed. The place is rounded to about half a mile. The service keeps a scrambled code of your internet address, not the address itself, to limit spam, and deletes it with the report within a week. A sender blocked for abuse stays on the list for 30 days.")));
 	ui.form = d;
 	return h("section", { class: "card", style: "margin-top:1rem" }, d);
 }
 
+// A code the owner gave this person, checked once and then sent with each report
+function codeBox() {
+	const box = h("div", {});
+	const show = (note = "") => {
+		if (R.code()) return box.replaceChildren(h("p", { class: "small" }, h("span", { class: "tag trust" }, "✓ Trusted reporter"), " Your reports carry this badge. ", h("button", { type: "button", class: "small", onclick: () => { R.forgetCode(); show("Code removed from this device."); } }, "Remove the code")));
+		const code = h("input", { id: "lr-code", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", size: 18, placeholder: "ABCD-EFGH-JKLM" }), msg = h("p", { class: "small", role: "status" }, note);
+		box.replaceChildren(h("details", {}, h("summary", { class: "small" }, "I have a trusted reporter code"),
+			h("label", { for: "lr-code" }, "Your code"), h("div", { class: "row" }, code, h("button", { type: "button", onclick: async () => {
+				if (!code.value.trim()) return (msg.textContent = "Enter your code.");
+				msg.textContent = "Checking…";
+				try {
+					await R.saveCode(code.value);
+					show();
+				} catch (e) {
+					msg.textContent = e.message;
+				}
+			} }, "Save"))), msg);
+	};
+	show();
+	return box;
+}
+
 // For the owner: the Worker's ADMIN_KEY, typed here and kept only until the page closes
 function ownerCard() {
 	const key = h("input", { type: "password", autocomplete: "off", "aria-label": "Owner key", placeholder: "Owner key" }), msg = h("p", { class: "small", role: "status" }), out = h("div", {});
-	const act = async (op, id) => {
+	const act = async (op, id, name) => {
 		msg.textContent = "Working…";
 		try {
-			const { reports } = await R.owner(key.value.trim(), op, id);
+			const { reports, codes, code } = await R.owner(key.value.trim(), op, id, name);
 			msg.textContent = `${reports.length} report${reports.length === 1 ? "" : "s"}.`;
-			out.replaceChildren(h("ul", { class: "feed" }, reports.map((r) => h("li", {}, h("span", { class: "tag" }, r.state), " ", h("b", {}, kind(r).name), h("span", { class: "small muted" }, ` ${r.where} · ${ago(r.at)} · ${r.flags} problem report${r.flags === 1 ? "" : "s"}`), h("div", {}, r.text),
+			const who = h("input", { "aria-label": "Who the code is for", placeholder: "Name or callsign", maxlength: 40 });
+			out.replaceChildren(h("h3", {}, "Trusted reporters"),
+				code ? h("div", { class: "note" }, `Code for ${name}: `, h("b", { class: "mono" }, code), h("div", { class: "small" }, "Give it to them now. It can't be shown again, but you can always make another.")) : "",
+				h("form", { class: "row", onsubmit: (e) => { e.preventDefault(); if (who.value.trim()) act("code_add", "", who.value.trim()); } }, who, h("button", { type: "submit" }, "Make a code")),
+				codes.length ? h("ul", { class: "feed" }, codes.map((c) => h("li", {}, h("b", {}, c.name), h("span", { class: "small muted" }, ` · made ${when(c.made)} · ${c.used ? `last used ${ago(c.used)}` : "not used yet"} `), h("button", { class: "small", onclick: () => confirm(`Turn off the code for ${c.name}? Their reports lose the badge.`) && act("code_off", c.id) }, "Turn off")))) : h("p", { class: "small muted" }, "None yet. Only you see the names."),
+				h("h3", { style: "margin-top:1rem" }, "Reports"), h("ul", { class: "feed" }, reports.map((r) => h("li", {}, h("span", { class: "tag" }, r.state), " ", h("b", {}, kind(r).name), r.who ? h("span", { class: "tag trust", style: "margin-left:.4rem" }, r.who) : "", h("span", { class: "small muted" }, ` ${r.where} · ${ago(r.at)} · ${r.flags} problem report${r.flags === 1 ? "" : "s"}`), h("div", {}, r.text),
 				h("div", { class: "row chips" }, r.state === "open" || r.state === "cleared" ? h("button", { onclick: () => act("hide", r.id) }, "Hide") : h("button", { onclick: () => act("show", r.id) }, "Show"),
-					h("button", { onclick: () => confirm("Delete this report?") && act("delete", r.id) }, "Delete"), h("button", { onclick: () => confirm("Delete everything from this sender and block them for 30 days?") && act("block", r.id) }, "Block sender"))))));
+					h("button", { onclick: () => confirm("Delete this report?") && act("delete", r.id) }, "Delete"), h("button", { onclick: () => confirm(`Delete everything from this sender and block them for 30 days?${r.who ? ` This also turns off the code for ${r.who}.` : ""}`) && act("block", r.id) }, "Block sender"))))));
 			if (op !== "list" && place) refresh();
 		} catch (e) {
 			msg.textContent = e.message;
 		}
 	};
 	return h("details", { style: "margin-top:1rem" }, h("summary", { class: "small muted" }, "Site owner"),
-		h("form", { class: "row", onsubmit: (e) => { e.preventDefault(); act("list"); } }, key, h("button", { type: "submit" }, "Show all reports")), msg, out);
+		h("form", { class: "row", onsubmit: (e) => { e.preventDefault(); act("list"); } }, key, h("button", { type: "submit" }, "Open")), msg, out);
 }

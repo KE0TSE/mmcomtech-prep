@@ -130,6 +130,7 @@ body.wide main { max-width: 1700px; }
 .road-n { width: 16px; height: 88px; border-radius: 8px; flex: none; background: currentColor; }
 #roadmap { height: 420px; border-radius: 8px; }
 .code { white-space: pre-wrap; overflow-wrap: anywhere; background: #0a101c; border: 1px solid var(--line); border-radius: 8px; padding: .6rem; overflow-x: auto; font-size: .8rem; }
+.tag.trust { color: var(--green); }
 /* Library sections */
 .lib-cat { border-top: 1px solid var(--line); padding: .6rem 0; }
 .lib-cat > summary { font-weight: 700; cursor: pointer; }
