@@ -26,6 +26,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 1rem; outline: none; }
 .grid { display: grid; gap: 1rem; }
 .cols-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .cols-main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.cols-main > .grid { align-content: start; }
 @media (max-width: 860px) { .cols-2, .cols-main { grid-template-columns: minmax(0, 1fr); } }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; }
 .card > h2:first-child, .card > h3:first-child { margin-top: 0; }
@@ -91,4 +92,35 @@ details > summary { cursor: pointer; font-weight: 600; padding: .25rem 0; }
 	th, td { border-color: #999; }
 }
 [hidden] { display: none !important; }
-.ntas { display: block; border: 0; width: 170px; height: 180px; margin: 0 0 .75rem; background: #fff; border-radius: 6px; }
+.ntas { display: block; border: 0; width: 170px; height: 180px; margin: 0 0 .75rem; background: #005288; border-radius: 6px; }
+.err { color: var(--orange); }
+.note.stale { border-left-color: var(--orange); margin: .5rem 0; }
+.dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; flex: none; }
+
+/* The live map */
+body.wide main { max-width: 1700px; }
+.map-head { margin-bottom: .75rem; }
+.map-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1rem; }
+#bigmap { height: calc(100vh - 215px); min-height: 460px; border-radius: var(--radius); border: 1px solid var(--line); }
+.map-side { height: calc(100vh - 215px); min-height: 460px; overflow: auto; }
+.map-layers { display: grid; gap: .35rem; padding-top: .25rem; }
+.map-list .feed { max-height: none; }
+.chips { gap: .3rem; margin-bottom: .5rem; }
+.chips button { padding: .15rem .6rem; border-radius: 99px; font-size: .8rem; }
+.chips button.on { background: var(--blue); color: #04121f; border-color: var(--blue); }
+.linkish { background: none; border: 0; padding: 0; width: 100%; text-align: left; display: flex; gap: .5rem; align-items: baseline; }
+.linkish .small { display: block; }
+.linkish:hover b { color: var(--blue); }
+.leaflet-popup-content { max-height: 240px; overflow: auto; }
+@media (max-width: 860px) {
+	.map-wrap { grid-template-columns: minmax(0, 1fr); }
+	#bigmap { height: 58vh; min-height: 320px; }
+	.map-side { height: auto; min-height: 0; }
+}
+@media (max-width: 600px) {
+	.top { gap: .4rem .75rem; }
+	.net { order: 2; margin-left: auto; }
+	.tabs { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+	.tabs a { white-space: nowrap; }
+	.level .num { width: 68px; height: 68px; font-size: 2rem; }
+}

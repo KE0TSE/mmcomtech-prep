@@ -38,10 +38,15 @@ export const SETS = [
 	},
 ];
 
+export const TONES = [67, 69.3, 71.9, 74.4, 77, 79.7, 82.5, 85.4, 88.5, 91.5, 94.8, 97.4, 100, 103.5, 107.2, 110.9, 114.8, 118.8, 123, 127.3, 131.8, 136.5, 141.3,
+	146.2, 151.4, 156.7, 162.2, 167.9, 173.8, 179.9, 186.2, 192.8, 203.5, 210.7, 218.1, 225.7, 233.6, 241.8, 250.3];
+// The usual repeater offset for a frequency, in MHz
+export const offsetFor = (f) => (f >= 462 && f < 468 ? 5 : f >= 420 && f < 450 ? 5 : f >= 222 && f < 225 ? 1.6 : f >= 144 && f < 148 ? 0.6 : f >= 902 && f < 928 ? 25 : f >= 50 && f < 54 ? 0.5 : 0);
+
 // CHIRP's CSV, which most radios' programming software and CHIRP itself import
 export function chirpCsv(channels) {
 	const head = "Location,Name,Frequency,Duplex,Offset,Tone,rToneFreq,cToneFreq,DtcsCode,DtcsPolarity,RxDtcsCode,CrossMode,Mode,TStep,Skip,Power,Comment,URCALL,RPT1CALL,RPT2CALL,DVCODE";
-	const rows = channels.map((c, i) => [i + 1, c.n.replace(/[",]/g, "").slice(0, 16), c.f.toFixed(6), c.rxOnly ? "off" : "", "0.000000", "", "88.5", "88.5", "023", "NN", "023",
+	const rows = channels.map((c, i) => [i + 1, c.n.replace(/[",]/g, "").slice(0, 16), c.f.toFixed(6), c.rxOnly ? "off" : c.dup || "", (c.dup ? offsetFor(c.f) : 0).toFixed(6), c.tone ? "Tone" : "", (c.tone || 88.5).toFixed(1), (c.tone || 88.5).toFixed(1), "023", "NN", "023",
 		"Tone->Tone", c.mode, "12.50", "", c.power || "", (c.comment || "").replace(/[",]/g, " "), "", "", "", ""].join(","));
 	return [head, ...rows].join("\r\n") + "\r\n";
 }

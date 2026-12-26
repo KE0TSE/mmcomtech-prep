@@ -24,10 +24,8 @@ async function saved(url) {
 async function save(url) {
 	const c = await caches.open(CACHE);
 	const abs = new URL(url, location.href).href;
-	const same = new URL(abs).origin === location.origin;
-	// Another site's file can be kept only as an opaque copy (it opens, but its size is unknown)
-	const r = await fetch(abs, same ? {} : { mode: "no-cors" });
-	if (same && !r.ok) throw new Error(`HTTP ${r.status}`);
+	const r = await fetch(abs);
+	if (!r.ok) throw new Error(`HTTP ${r.status}`);
 	await c.put(abs, r);
 }
 
@@ -44,7 +42,7 @@ export async function render(el) {
 				h("div", { class: "act" },
 					have ? h("span", { class: "small ok" }, "✓ On this device") : "",
 					h("a", { class: "btn", href: src(d), target: "_blank", rel: "noopener" }, "Open"),
-					have ? "" : h("button", { onclick: async (e) => {
+					!d.file ? h("span", { class: "small muted" }, "Open it, then save or print it from your browser") : have ? "" : h("button", { onclick: async (e) => {
 						e.target.disabled = true;
 						msg.textContent = `Saving ${d.title}…`;
 						try {
@@ -60,8 +58,9 @@ export async function render(el) {
 	const all = h("button", { class: "primary", onclick: async () => {
 		all.disabled = true;
 		let n = 0;
-		for (const d of lib.docs || []) {
-			msg.textContent = `Saving ${++n} of ${lib.docs.length}: ${d.title}…`;
+		const mine = (lib.docs || []).filter((d) => d.file);
+		for (const d of mine) {
+			msg.textContent = `Saving ${++n} of ${mine.length}: ${d.title}…`;
 			try {
 				if (!(await saved(src(d)))) await save(src(d));
 			} catch { /* reported below by the list */ }

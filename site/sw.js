@@ -1,8 +1,9 @@
-// Offline: the app itself is kept on install and refreshed on each visit; live data is fetched fresh and kept as a fallback; map tiles you have
+// Offline: the app itself is kept on install and refreshed on each visit; the agencies' live data always comes fresh (the app
+// keeps its own last check and says how old it is); map tiles you have
 // looked at are kept (up to TILE_MAX); library documents are kept only when you save them (library.js, its own cache)
-const VERSION = "v1";
+const VERSION = "v2";
 const APP = `mmct-app-${VERSION}`;
-const DATA = "mmct-data";
+const DATA = "mmct-site-data";
 const TILES = "mmct-tiles";
 const TILE_MAX = 1500;
 
@@ -11,7 +12,7 @@ const SHELL = [
 	"vendor/leaflet/leaflet.css", "vendor/leaflet/leaflet.js",
 	"vendor/leaflet/images/marker-icon.png", "vendor/leaflet/images/marker-icon-2x.png", "vendor/leaflet/images/marker-shadow.png",
 	"js/app.js", "js/util.js", "js/store.js", "js/feeds.js", "js/threat.js", "js/guides.js", "js/comms-data.js",
-	"js/pages/threats.js", "js/pages/plan.js", "js/pages/library.js", "js/pages/comms.js", "js/pages/settings.js", "js/pages/about.js",
+	"js/pages/threats.js", "js/pages/map.js", "js/pages/plan.js", "js/pages/library.js", "js/pages/comms.js", "js/pages/settings.js", "js/pages/about.js",
 	"data/library-sources.json",
 ];
 
@@ -21,7 +22,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
 	e.waitUntil((async () => {
-		for (const k of await caches.keys()) if (k.startsWith("mmct-app-") && k !== APP) await caches.delete(k);
+		for (const k of await caches.keys()) if ((k.startsWith("mmct-app-") && k !== APP) || k === "mmct-data") await caches.delete(k);
 		await self.clients.claim();
 	})());
 });
@@ -73,18 +74,17 @@ self.addEventListener("fetch", (e) => {
 			}
 		}
 
-		// Live data (ours and the agencies'): the network first, the last good answer when offline
+		// The agencies' live data: fresh or not at all, so an old answer never passes for a new one
+		if (url.origin !== location.origin) return fetch(req);
+
+		// The site job's lists carry their own date: the last good copy when offline
 		try {
 			const r = await fetch(req);
-			if (r.ok && (url.origin === location.origin || r.type === "cors")) {
-				const c = await caches.open(DATA);
-				c.put(req, r.clone());
-			}
+			if (r.ok) (await caches.open(DATA)).put(req, r.clone());
 			return r;
 		} catch (err) {
 			const hit = await caches.match(req);
 			if (hit) return hit;
-			if (saved) return saved;	// an opaque saved document still opens in a new tab
 			throw err;
 		}
 	})());

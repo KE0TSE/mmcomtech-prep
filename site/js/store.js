@@ -9,6 +9,8 @@ const DEFAULTS = {
 	sound: true,		// a tone too
 	rally: [],		// [{ name, lat, lon, note }]
 	people: [],		// [{ name, call, phone, note }]
+	channels: [],		// [{ name, f, dup, tone }]: the family's own, for the plan and the CHIRP file
+	mapLayers: null,	// the live map's layers, once changed
 	pace: { primary: "", alternate: "", contingency: "", emergency: "" },
 	checkins: "3-3-3: every 3 hours on the hour, for 3 minutes, on FRS/GMRS channel 3",
 	codeword: "",

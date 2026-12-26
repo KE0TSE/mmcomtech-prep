@@ -28,6 +28,8 @@ export const ACTIONS = {
 	shelter: { head: "SHELTER NOW", say: "Get to the safest room and stay there unless officials tell you to leave.", short: "shelter where you are, unless officials tell you to leave." },
 	high: { head: "FLOOD DANGER", say: "Get to higher ground now. Never walk or drive through flood water. Follow any evacuation order.", short: "get to higher ground, and follow any evacuation order." },
 };
+// The sources the level leans on: one that doesn't answer is named, since the level may then be too low
+const GAPS = { weather: "Weather Service alerts", quake: "earthquakes", fire: "wildfires" };
 const RANK = { high: 1, shelter: 2, leave: 3 };
 const saysEvacuate = (text) => /evacuat/i.test(text) && !/(do not|don't|not) evacuat|shelter in place|stay (inside|indoors)/i.test(text);
 export const CIVIL = new Set(["Evacuation Immediate", "Nuclear Power Plant Warning", "Radiological Hazard Warning",
@@ -77,7 +79,9 @@ export function assess(sources, override = 0) {
 
 	// Weather Service alerts: those at the location count in full, the rest of the state's a little (up to 10)
 	let stateTotal = 0;
+	const over = (t) => !!t && Date.parse(t) < Date.now();
 	for (const a of sources.weather?.items || []) {
+		if (over(a.ends)) continue;	// an answer kept from earlier: what has ended since doesn't count
 		const pts = SEV[a.severity] ?? 3;
 		if (a.here) {
 			add(CIVIL.has(a.event) ? "civil" : "weather", a.event, pts, a.area);
@@ -91,12 +95,12 @@ export function assess(sources, override = 0) {
 	}
 	if (stateTotal >= 0.5) add("weather", "Other alerts in your state", Math.min(stateTotal, 10));
 
-	// Local authorities: active alerts count in full, those ended in the last 48 hours a third
+	// Local authorities: active alerts count in full, those that ended a third (FEMA shares them a day late)
 	for (const a of sources.local?.items || []) {
 		if (SAME_INFO.has(a.code) || /SAFE Alert|missing|abduct|silver alert|test/i.test(a.event)) continue;
 		const pts = (SEV[a.severity] ?? 3) * (a.active ? 1 : 1 / 3);
 		add("local", `${a.event} (${a.sender || "local authority"})`, pts, a.area);
-		if (!a.active) continue;
+		if (!a.active || over(a.expires)) continue;
 		const from = `${a.event} from ${a.sender}`, head = `${a.event} ${a.title}`;
 		if (SAME_LEAVE.has(a.code) || /evacuat/i.test(head)) act("leave", from, a.instruction);
 		else if (SAME_NUCLEAR.has(a.code)) act(saysEvacuate(`${a.instruction || ""} ${a.detail || ""}`) ? "leave" : "shelter", from, a.instruction);
@@ -136,8 +140,9 @@ export function assess(sources, override = 0) {
 	level = Math.max(level, floor);
 	// Level 5 says leave: the score alone never gets there while a warning says shelter or higher ground
 	if (action && action.kind !== "leave") level = Math.min(level, 4);
+	const gaps = Object.keys(GAPS).filter((k) => sources[k]?.status && !sources[k].status.ok).map((k) => ({ name: GAPS[k], at: sources[k].stale ? sources[k].at : 0 }));
 	const manual = override > level ? override : 0;
 	if (manual) level = manual;
 	reasons.sort((a, b) => b.points - a.points);
-	return { score, level, reasons, action, manual, at: new Date().toISOString() };
+	return { score, level, reasons, action, manual, gaps, at: new Date().toISOString() };
 }

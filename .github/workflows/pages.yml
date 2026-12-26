@@ -1,12 +1,13 @@
 name: Build and publish the site
 
 # The site is static (site/). Each run fetches the feeds browsers can't read and the library documents
-# (tools/fetch_data.py), then publishes to GitHub Pages. Every 3 hours on its own, on every push, or by hand.
+# (tools/fetch_data.py), then publishes to GitHub Pages. Every hour on its own (GitHub often starts
+# scheduled runs late), on every push, or by hand.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "23 */3 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -26,6 +27,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # The library and the plant list change rarely: kept for the week, so the hourly runs don't download them again
+      - id: week
+        run: echo "n=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            site/library
+            site/data/nuclear.json
+          key: weekly-${{ steps.week.outputs.n }}-${{ hashFiles('site/data/library-sources.json') }}
       - name: Fetch the national feeds, nuclear plants and library
         run: python3 tools/fetch_data.py
       - uses: actions/configure-pages@v5

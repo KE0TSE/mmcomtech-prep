@@ -1,7 +1,7 @@
 // Quick comms: channel charts, the family comms plan, repeaters, radio programming, Meshtastic
 import { h, download } from "../util.js";
 import { load, save } from "../store.js";
-import { SETS, chirpCsv } from "../comms-data.js";
+import { SETS, TONES, chirpCsv, offsetFor } from "../comms-data.js";
 
 export function render(el) {
 	el.replaceChildren(
@@ -41,7 +41,33 @@ function planCard(el) {
 		h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Name"), h("th", {}, "Callsign"), h("th", {}, "Phone"), h("th", {}, "Radio / note"), h("th", { class: "noprint" }, ""))), people)),
 		h("div", { class: "row noprint", style: "margin-top:.5rem" }, nm, cs, ph, nt,
 			h("button", { onclick: () => { if (!nm.value.trim()) return; save({ people: [...s.people, { name: nm.value.trim(), call: cs.value.trim().toUpperCase(), phone: ph.value.trim(), note: nt.value.trim() }] }); render(el); } }, "Add")),
+		channelEditor(el),
 		h("div", { class: "row noprint", style: "margin-top:1rem" }, h("button", { onclick: () => print() }, "Print the comms plan")));
+}
+
+// The family's own channels: a repeater, a simplex spot. Printed with the plan and put in the CHIRP file
+function channelEditor(el) {
+	const s = load();
+	const nm = h("input", { placeholder: "Name (Family 1)", "aria-label": "Channel name", maxlength: 16, size: 14 });
+	const fr = h("input", { placeholder: "MHz (462.5500)", "aria-label": "Receive frequency in MHz", inputmode: "decimal", size: 13 });
+	const dup = h("select", { "aria-label": "Offset" }, h("option", { value: "" }, "Simplex"), h("option", { value: "+" }, "Repeater, + offset"), h("option", { value: "-" }, "Repeater, - offset"));
+	const tone = h("select", { "aria-label": "Tone" }, h("option", { value: "" }, "No tone"), TONES.map((t) => h("option", { value: t }, `${t.toFixed(1)} Hz`)));
+	const msg = h("p", { class: "small err", "aria-live": "polite" });
+	const add = () => {
+		const f = Number(fr.value);
+		if (!nm.value.trim()) return (msg.textContent = "Give the channel a name.");
+		if (!(f >= 25 && f <= 1300)) return (msg.textContent = "Enter the frequency you listen on, in MHz (like 462.5500).");
+		if (dup.value && !offsetFor(f)) return (msg.textContent = "There's no standard repeater offset for that frequency. Use Simplex.");
+		save({ channels: [...s.channels, { name: nm.value.trim(), f, dup: dup.value, tone: Number(tone.value) || 0 }] });
+		render(el);
+		el.querySelector("#cplan")?.scrollIntoView({ block: "nearest" });
+	};
+	return h("div", {}, h("h3", { style: "margin-top:1rem" }, "Your channels"),
+		h("p", { class: "small muted" }, "Your repeaters and meeting channels. They print with this plan and go in the radio file below."),
+		s.channels.length ? h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, ["Name", "Listen", "Talk", "Tone"].map((t) => h("th", {}, t)), h("th", { class: "noprint" }, ""))),
+			h("tbody", {}, s.channels.map((c, i) => h("tr", {}, h("td", {}, c.name), h("td", { class: "mono" }, c.f.toFixed(4)), h("td", { class: "mono" }, (c.f + (c.dup === "+" ? 1 : c.dup === "-" ? -1 : 0) * offsetFor(c.f)).toFixed(4)), h("td", {}, c.tone ? c.tone.toFixed(1) : ""),
+				h("td", { class: "noprint" }, h("button", { class: "small", onclick: () => { save({ channels: s.channels.filter((_, j) => j !== i) }); render(el); } }, "Remove"))))))) : "",
+		h("div", { class: "row noprint", style: "margin-top:.5rem" }, nm, fr, dup, tone, h("button", { onclick: add }, "Add")), msg);
 }
 
 function freqCard() {
@@ -71,17 +97,18 @@ function repeaterCard() {
 }
 
 function programCard() {
-	const picks = new Set(["noaa", "frs", "murs"]);
+	const picks = new Set(["noaa", "frs", "murs"]), own = load().channels;
+	let mine = own.length > 0;
 	const boxes = SETS.map((set) => h("label", { class: "inline", style: "margin-right:1rem" },
 		h("input", { type: "checkbox", checked: picks.has(set.id), onchange: (e) => (e.target.checked ? picks.add(set.id) : picks.delete(set.id)) }), set.name));
 	return h("section", { class: "card", id: "cprog", style: "margin-top:1rem" },
 		h("h2", {}, "Program your radios"),
 		h("p", {}, "Download the channels as a CHIRP file: CHIRP (free) programs most handhelds, including Baofeng, and many radios' own software import it."),
-		h("div", { class: "noprint" }, boxes),
+		h("div", { class: "noprint" }, own.length ? h("label", { class: "inline", style: "margin-right:1rem" }, h("input", { type: "checkbox", checked: true, onchange: (e) => (mine = e.target.checked) }), `Your channels (${own.length})`) : "", boxes),
 		h("div", { class: "row noprint", style: "margin-top:.75rem" },
 			h("button", { class: "primary", onclick: () => {
 				const ch = SETS.filter((s) => picks.has(s.id)).flatMap((s) => s.ch.map((c) => ({ ...c, rxOnly: s.tx.startsWith("Receive") || s.id === "marine", comment: s.tx.startsWith("Receive") || s.id === "marine" ? "Receive only" : "" })));
-				download("MM ComTech prep channels.csv", chirpCsv(ch), "text/csv");
+				download("MM ComTech prep channels.csv", chirpCsv([...(mine ? own.map((c) => ({ n: c.name, f: c.f, mode: "FM", dup: c.dup, tone: c.tone, comment: "Family channel" })) : []), ...ch]), "text/csv");
 			} }, "Download CHIRP file"),
 			h("a", { class: "btn", href: "https://chirpmyradio.com/", target: "_blank", rel: "noopener" }, "Get CHIRP")),
 		h("p", { class: "small muted", style: "margin-top:.75rem" }, "NOAA and marine channels come set to receive only. Transmit on the others only where you're licensed or the service allows it. CB and HF radios are set by their dials, not by this file."),

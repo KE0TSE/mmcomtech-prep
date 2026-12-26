@@ -209,11 +209,12 @@ export async function national() {
 }
 
 // Alerts local authorities sent to phones and broadcast (IPAWS: sheriffs, county and state emergency management, police)
-// for this exact spot in the last 48 hours, from FEMA's open archive. The Weather Service's own are left to weather()
+// for this exact spot in the last 3 days, from FEMA's open archive. The Weather Service's own are left to weather()
 const IPAWS = "https://www.fema.gov/api/open/v1/IpawsArchivedAlerts";
+// (FEMA publishes that archive 24 hours late on purpose, so these are never news: the app says so wherever it shows them)
 export async function local(lat, lon) {
 	try {
-		const since = new Date(Date.now() - 48 * 3600e3).toISOString().slice(0, 19) + ".000Z";
+		const since = new Date(Date.now() - 72 * 3600e3).toISOString().slice(0, 19) + ".000Z";
 		const where = `sent ge '${since}' and geo.intersects(searchGeometry, geography'POINT(${lon.toFixed(4)} ${lat.toFixed(4)})')`;
 		const q = `$filter=${encodeURIComponent(where)}&$orderby=sent%20desc&$top=50&$select=identifier,sender,sent,status,msgType,info`;
 		const j = await getJson(`${IPAWS}?${q}`);
@@ -223,7 +224,7 @@ export async function local(lat, lon) {
 			if (a.status !== "Actual" || a.msgType === "Cancel") continue;
 			const info = (a.info || []).find((i) => !i.language || i.language.startsWith("en")) || (a.info || [])[0];
 			if (!info) continue;
-			const sender = info.senderName || a.sender || "";
+			const sender = (info.senderName || a.sender || "").replace(/^\d+[,_ ]+/, "").replace(/_/g, " ");
 			if (/\bNWS\b|National Weather Service|w-nws/i.test(`${sender} ${a.sender}`)) continue;
 			const expires = info.expires ? new Date(info.expires).getTime() : 0;
 			const code = (info.eventCode || []).find((c) => c.name === "SAME")?.value || "";
@@ -249,6 +250,95 @@ export async function nuclearPlants(lat, lon, radius) {
 		const j = await siteData("nuclear.json");
 		const items = (j.plants || []).map((p) => ({ cat: "nuclear", id: p.name, title: p.name, lat: p.lat, lon: p.lon, dist: miles(lat, lon, p.lat, p.lon), detail: p.operator || "" }))
 			.filter((p) => p.dist <= Math.max(radius, 50)).sort((a, b) => a.dist - b.dist);
+		return ok(items);
+	} catch (e) {
+		return fail(e);
+	}
+}
+
+// ---- The whole country, for the live map ----
+
+// The warnings that matter most, with their outlines where they have one. If the list is refused, every Extreme alert
+const BIG = ["Tornado Warning", "Severe Thunderstorm Warning", "Flash Flood Warning", "Extreme Wind Warning", "Tsunami Warning", "Hurricane Warning",
+	"Storm Surge Warning", "Blizzard Warning", "Ice Storm Warning", "Dust Storm Warning", "Avalanche Warning", "Evacuation Immediate", "Civil Danger Warning",
+	"Shelter In Place Warning", "Hazardous Materials Warning", "Nuclear Power Plant Warning", "Radiological Hazard Warning", "Law Enforcement Warning",
+	"Fire Warning", "Civil Emergency Message", "Local Area Emergency", "Earthquake Warning", "Volcano Warning"];
+export async function usAlerts() {
+	try {
+		let j;
+		try {
+			j = await getJson(`${NWS}/alerts/active?status=actual&event=${BIG.map(encodeURIComponent).join(",")}`);
+		} catch {
+			j = await getJson(`${NWS}/alerts/active?status=actual&severity=Extreme`);
+		}
+		return ok((j.features || []).map((f) => nwsItem(f, false)).filter((a) => !a.ends || Date.parse(a.ends) > Date.now()));
+	} catch (e) {
+		return fail(e);
+	}
+}
+
+export async function usFires() {
+	try {
+		const q = new URLSearchParams({
+			where: "IncidentTypeCategory='WF' AND IncidentSize>=100", outFields: "IncidentName,IncidentSize,PercentContained,FireDiscoveryDateTime,POOState,POOCounty,UniqueFireIdentifier",
+			outSR: "4326", f: "geojson", resultRecordCount: "1000", orderByFields: "IncidentSize DESC",
+		});
+		const j = await getJson(`${NIFC}?${q}`);
+		if (j.error) throw new Error(j.error.message || "refused");
+		return ok((j.features || []).filter((f) => f.geometry).map((f) => {
+			const p = f.properties;
+			return { cat: "fire", id: p.UniqueFireIdentifier, title: `${p.IncidentName || "Wildfire"} fire`, acres: Number(p.IncidentSize) || 0, contained: p.PercentContained,
+				time: p.FireDiscoveryDateTime, detail: [p.POOCounty, p.POOState?.replace("US-", "")].filter(Boolean).join(", "), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] };
+		}));
+	} catch (e) {
+		return fail(e);
+	}
+}
+
+export async function usQuakes() {
+	try {
+		const j = await getJson(USGS);
+		return ok((j.features || []).map((f) => {
+			const [lon, lat] = f.geometry.coordinates, p = f.properties;
+			const us = (lat > 24 && lat < 50 && lon > -126 && lon < -66) || (lat > 50 && lat < 72 && lon < -129) || (lat > 18 && lat < 23 && lon > -161 && lon < -154) || (lat > 17 && lat < 19.5 && lon > -68.5 && lon < -64);
+			return { cat: "quake", id: f.id, title: `M${p.mag?.toFixed(1)} earthquake`, mag: p.mag, detail: p.place || "", time: p.time, lat, lon, us, url: p.url };
+		}));
+	} catch (e) {
+		return fail(e);
+	}
+}
+
+// Volcanoes above normal (USGS) and hurricanes (NHC), and flight restriction outlines (FAA): from the site job
+export async function hazards() {
+	try {
+		const j = await siteData("hazards.json");
+		return { ...ok([]), volcanoes: j.volcanoes || [], storms: j.storms || [], updated: j.updated };
+	} catch (e) {
+		return { ...fail(e), volcanoes: [], storms: [] };
+	}
+}
+export async function tfrShapes() {
+	try {
+		return { ...ok([]), features: (await siteData("tfr.json")).features || [] };
+	} catch (e) {
+		return { ...fail(e), features: [] };
+	}
+}
+
+// Local authorities' alerts across the country, the last day FEMA has published
+export async function usLocal() {
+	try {
+		const since = new Date(Date.now() - 48 * 3600e3).toISOString().slice(0, 19) + ".000Z";
+		const where = `sent ge '${since}' and sender ne 'w-nws.webmaster@noaa.gov'`;
+		const j = await getJson(`${IPAWS}?$filter=${encodeURIComponent(where)}&$orderby=sent%20desc&$top=300&$select=sender,sent,status,msgType,searchGeometry,info`, {}, 40000);
+		const items = [];
+		for (const a of j.IpawsArchivedAlerts || []) {
+			const info = (a.info || [])[0];
+			if (a.status !== "Actual" || a.msgType === "Cancel" || !info || !a.searchGeometry) continue;
+			const code = (info.eventCode || []).find((c) => c.name === "SAME")?.value || "";
+			if (/^(RWT|RMT|DMO|NPT|NMN)$/.test(code) || /test/i.test(info.event || "")) continue;
+			items.push({ event: info.event || "Alert", title: info.headline || "", sender: (info.senderName || a.sender || "").replace(/^\d+,/, "").replace(/_/g, " "), time: a.sent, geometry: a.searchGeometry });
+		}
 		return ok(items);
 	} catch (e) {
 		return fail(e);

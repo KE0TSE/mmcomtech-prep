@@ -1,11 +1,11 @@
 // Threats: the level, why, the map and the feeds
-import { h, ago, when, bearing } from "../util.js";
+import { h, ago, when, bearing, esc } from "../util.js";
 import { load, save, saveLast, loadLast } from "../store.js";
 import * as feeds from "../feeds.js";
 import { ACTIONS, assess, LEVELS, CIVIL } from "../threat.js";
 import { showBanner } from "../app.js";
 
-const EVERY = 5 * 60e3;
+const EVERY = 5 * 60e3, KEEP = 12 * 3600e3;
 let report = loadLast();	// { level, score, reasons, action, at, place, sources }
 let running = null, timer = null, root = null, map = null, layers = null;
 
@@ -19,6 +19,11 @@ export function startWatch() {
 	};
 	tick();
 	timer = setInterval(tick, EVERY);
+	// Back online, or back to the app after a while: check at once
+	window.addEventListener("online", tick);
+	document.addEventListener("visibilitychange", () => {
+		if (!document.hidden && (!report || Date.now() - new Date(report.at).getTime() > EVERY)) tick();
+	});
 }
 
 export async function check() {
@@ -39,6 +44,12 @@ export async function check() {
 			feeds.fema(place.state, place.county), feeds.space(), feeds.national(), feeds.nuclearPlants(lat, lon, s.radius),
 		]);
 		const sources = { weather, local, quake, fire, fema, space, national, nuclear };
+		// A source that didn't answer keeps what it said last time (up to KEEP), marked as old
+		const was = report?.place?.lat === lat && report?.place?.lon === lon ? report.sources || {} : {};
+		for (const [k, v] of Object.entries(sources)) {
+			if (v.status.ok) v.at = Date.now();
+			else if (was[k]?.at && Date.now() - was[k].at < KEEP) sources[k] = { ...was[k], stale: true, status: v.status };
+		}
 		report = { ...assess(sources, s.override), place, sources };
 		saveLast(report);
 		showBanner(report);
@@ -96,6 +107,7 @@ function draw() {
 				h("div", { class: "muted" }, report.action && report.action.kind !== "leave" ? ACTIONS[report.action.kind].say : L.what),
 				h("div", { class: "small muted" }, `${report.place?.city ? `Near ${report.place.city}, ${report.place.state}` : s.home.label || ""} · score ${report.score} · checked ${ago(report.at)}`))),
 		scale,
+		freshness(),
 		h("div", { class: "small muted" }, `Bug-out level: ${s.bugout} (${LEVELS[s.bugout].name}). Change it on the Bug-out plan page.`),
 		action,
 		h("h2", { style: "margin-top:1rem" }, "Why"),
@@ -107,16 +119,27 @@ function draw() {
 
 	const legend = h("div", { class: "legend" }, Object.entries({ weather: "Alerts", fire: "Wildfires", quake: "Earthquakes", nuclear: "Nuclear plants", rally: "Rally points" })
 		.map(([k, label]) => h("label", { class: "inline" }, h("input", { type: "checkbox", checked: true, onchange: (e) => toggle(k, e.target.checked) }), label)));
-	const mapCard = h("section", { class: "card" }, h("div", { id: "map", role: "region", "aria-label": "Threat map" }), legend);
+	const mapCard = h("section", { class: "card" }, h("div", { class: "row", style: "margin-bottom:.5rem" }, h("h2", { style: "margin:0" }, "Your area"), h("span", { style: "flex:1" }), h("a", { class: "btn", href: "#/map" }, "Open the live US map")),
+		h("div", { id: "map", role: "region", "aria-label": "Threat map" }), legend);
 
 	root.replaceChildren(h("div", { class: "grid cols-main" }, h("div", { class: "grid" }, levelCard, mapCard), sidePanels()));
 	drawMap();
 }
 
+// Old or missing data is said plainly, next to the level
+function freshness() {
+	const age = Date.now() - new Date(report.at).getTime();
+	const out = [];
+	if (!navigator.onLine) out.push(`You're offline. This is the last check, from ${ago(report.at)} (${when(report.at)}). Things may have changed.`);
+	else if (age > 30 * 60e3) out.push(`This check is from ${ago(report.at)}. Checking again…`);
+	for (const g of report.gaps || []) out.push(g.at ? `No answer from ${g.name}: using what it said ${ago(g.at)}.` : `No answer from ${g.name}, so the level may be too low.`);
+	return out.length ? h("div", { class: "note stale", role: "status" }, out.map((x) => h("div", { class: "small" }, x))) : "";
+}
+
 function statusLine() {
 	const src = report.sources || {};
-	const names = { weather: "NWS", local: "Local (IPAWS)", quake: "USGS", fire: "NIFC", fema: "FEMA", space: "SWPC", national: "National", nuclear: "Plants" };
-	const parts = Object.entries(names).map(([k, n]) => (src[k]?.status?.ok ? `${n} ✓` : `${n} ✗`));
+	const names = { weather: "NWS", local: "Local (a day late)", quake: "USGS", fire: "NIFC", fema: "FEMA", space: "SWPC", national: "National", nuclear: "Plants" };
+	const parts = Object.entries(names).map(([k, n]) => (src[k]?.status?.ok ? `${n} ✓` : src[k]?.stale ? `${n} (old)` : `${n} ✗`));
 	const off = navigator.onLine ? "" : " · offline, showing the last check";
 	return `Sources: ${parts.join(" · ")}${off}. Updates every 5 minutes while open.`;
 }
@@ -138,13 +161,13 @@ function sidePanels() {
 	return h("div", { class: "grid" },
 		h("section", { class: "card" }, h("h2", {}, "National Terrorism Advisory System (DHS)"),
 			ntasWidget(),
-			(nat.ntas || []).length ? feedList(nat.ntas, (n) => h("li", {}, h("b", {}, `${n.type}: `), n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.title) : n.title, h("div", { class: "small muted" }, `${n.issued ? "Issued " + when(n.issued) : ""}${n.expires ? " · expires " + when(n.expires) : ""}`), n.summary ? h("p", { class: "small" }, n.summary) : ""), "")
+			(nat.ntas || []).length ? feedList(nat.ntas, (n) => h("li", {}, h("b", {}, `${n.type}: `), n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.title) : n.title, h("div", { class: "small muted" }, `${n.issued ? "Issued " + when(n.issued) : ""}${n.expires ? " · expires " + when(n.expires) : ""}`), n.summary ? h("p", { class: "small" }, n.summary) : "", n.locations?.length ? h("p", { class: "small" }, h("b", {}, "Where: "), n.locations.join(", ")) : ""), "")
 				: h("p", { class: "small" }, nat.ntasNote || "No current NTAS advisory.", " ", h("a", { href: "https://www.dhs.gov/national-terrorism-advisory-system", target: "_blank", rel: "noopener" }, "Check DHS"))),
 		h("section", { class: "card" }, h("h2", {}, "Local authorities"),
-			h("p", { class: "small muted" }, "Alerts sheriffs, police, and county and state emergency managers sent for your exact spot in the last 48 hours (IPAWS: the phone and broadcast alert system)."),
+			h("p", { class: "small muted" }, "Alerts sheriffs, police and emergency managers sent for your exact spot in the last 3 days. FEMA shares these 24 hours late, so this is a look back, not a warning. For live ones, keep Emergency Alerts on in your phone and sign up with your county."),
 			feedList(src.local?.items || [], (a) => h("li", {}, h("b", {}, a.event), h("span", { class: "muted" }, ` · ${a.sender}`), a.active ? "" : h("span", { class: "muted small" }, " · ended"),
 				h("div", { class: "small" }, a.title !== a.event ? a.title : ""), h("details", {}, h("summary", { class: "small" }, "Details"), h("p", { class: "small" }, a.detail), a.instruction ? h("p", { class: "small" }, h("b", {}, "Do: "), a.instruction) : "", a.url ? h("a", { class: "small", href: a.url, target: "_blank", rel: "noopener" }, "More from the agency") : "")),
-				src.local?.status?.ok ? "None in the last 48 hours." : "Not available right now."),
+				src.local?.status?.ok ? "None in the last 3 days." : "Not available right now."),
 			agencyLinks()),
 		h("section", { class: "card" }, h("h2", {}, "Alerts for your location"),
 			feedList(here, (a) => h("li", {}, h("b", {}, a.event), h("span", { class: "muted" }, ` · ${a.severity}`), h("div", { class: "small muted" }, `${a.ends ? "Until " + when(a.ends) + " · " : ""}${a.area}`)), "No Weather Service alerts for your location.")),
@@ -170,11 +193,11 @@ function sidePanels() {
 		h("section", { class: "card" }, h("h2", {}, "FBI"), news(nat.fbi || [])),
 		h("section", { class: "card" }, h("h2", {}, "Department of Justice"), news(nat.doj || []),
 			h("p", { class: "small muted", style: "margin-top:.5rem" }, "Line-of-duty deaths: ", h("a", { href: "https://www.odmp.org/", target: "_blank", rel: "noopener" }, "Officer Down Memorial Page"), ".")),
-		nat.updated ? h("p", { class: "small muted" }, `National feeds updated ${ago(nat.updated)}.`) : "");
+		nat.updated ? h("p", { class: `small ${Date.now() - new Date(nat.updated).getTime() > 12 * 3600e3 ? "err" : "muted"}` }, `CISA, FBI, DOJ and FAA lists updated ${ago(nat.updated)}.`) : "");
 }
 
 // DHS's own status widget (dhs.gov/ntas-widget): live from DHS, at least 170 px wide or its picture is cut off. Offline
-// it can't load, so only the list below it shows (the site's last update)
+// it can't load, so only the list below it shows
 function ntasWidget() {
 	if (!navigator.onLine) return h("p", { class: "small muted" }, "The live DHS status needs a connection. From the site's last update:");
 	return h("iframe", { class: "ntas", src: "https://www.dhs.gov/ntas/", title: "National Terrorism Advisory System", width: 170, height: 180, loading: "lazy", scrolling: "no" });
@@ -264,10 +287,6 @@ function toggle(k, on) {
 	if (!map || !layers?.[k]) return;
 	if (on) layers[k].addTo(map);
 	else map.removeLayer(layers[k]);
-}
-
-function esc(s) {
-	return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
 export function currentReport() {

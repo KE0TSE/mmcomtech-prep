@@ -18,6 +18,10 @@ export function h(tag, attrs = {}, ...kids) {
 	return el;
 }
 
+export function esc(s) {
+	return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 
 // Great-circle distance in miles

@@ -3,13 +3,14 @@ import { h, $ } from "./util.js";
 import { load } from "./store.js";
 import { ACTIONS, LEVELS } from "./threat.js";
 import * as threats from "./pages/threats.js";
+import * as livemap from "./pages/map.js";
 import * as plan from "./pages/plan.js";
 import * as library from "./pages/library.js";
 import * as comms from "./pages/comms.js";
 import * as settings from "./pages/settings.js";
 import * as about from "./pages/about.js";
 
-const PAGES = { "": threats, plan, library, comms, settings, about };
+const PAGES = { "": threats, map: livemap, plan, library, comms, settings, about };
 const app = $("#app");
 let current = null;
 
@@ -24,6 +25,7 @@ function route() {
 		if (on) a.setAttribute("aria-current", "page");
 		else a.removeAttribute("aria-current");
 	}
+	document.body.classList.toggle("wide", name === "map");
 	page.render(app);
 	app.focus({ preventScroll: true });
 	window.scrollTo(0, 0);

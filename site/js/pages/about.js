@@ -3,8 +3,10 @@ import { h } from "../util.js";
 import { LEVELS } from "../threat.js";
 
 const SOURCES = [
+	["USGS and NHC", "Elevated volcanoes; active hurricanes", "Live map"],
+	["Iowa Environmental Mesonet", "NEXRAD radar", "Live map"],
 	["National Weather Service (NOAA)", "api.weather.gov", "Watches, warnings and advisories for your location and state, including civil, hazmat, nuclear plant and evacuation messages"],
-	["FEMA IPAWS archive", "OpenFEMA IpawsArchivedAlerts", "Alerts local authorities (sheriffs, police, county and state emergency management) sent to phones and broadcast for your spot"],
+	["FEMA IPAWS archive", "OpenFEMA IpawsArchivedAlerts", "Alerts local authorities (sheriffs, police, county and state emergency management) sent to phones and broadcast for your spot, published 24 hours late"],
 	["USGS", "earthquake.usgs.gov", "Earthquakes of magnitude 2.5 and up, last 7 days"],
 	["NIFC (Interagency Fire Center)", "WFIGS current incidents and perimeters", "Active wildfires, their size, containment and outline"],
 	["FEMA", "OpenFEMA disaster declarations", "Major disaster and emergency declarations in your state, last 60 days"],
@@ -23,7 +25,7 @@ export function render(el) {
 			h("h2", {}, "The threat level"),
 			h("p", {}, "Everything near your location adds points; the total picks the level. Some official warnings set the level by themselves."),
 			h("ul", {},
-				h("li", {}, "Weather Service and local authority alerts for your location: Extreme 30, Severe 18, Moderate 8, Minor 3 points. Alerts elsewhere in your state: a quarter, up to 10 in all. A local alert that has ended in the last 48 hours: a third."),
+				h("li", {}, "Weather Service and local authority alerts for your location: Extreme 30, Severe 18, Moderate 8, Minor 3 points. Alerts elsewhere in your state: a quarter, up to 10 in all. A local authority alert that has ended: a third. FEMA publishes those 24 hours late, so nearly all of them have. If a source doesn't answer, its last answer (up to 12 hours old) is used and the app says so."),
 				h("li", {}, "Wildfires: by size (2 to 30 points) and distance (×1.5 within 10 miles down to ×0.15 past 100), ×1.3 when under half contained. A fire over 100 acres within 5 miles puts the level at 4 or more."),
 				h("li", {}, "Earthquakes: by magnitude (1 to 40 points) and distance, a third after 72 hours."),
 				h("li", {}, "FEMA declarations covering your county: 12 each while the incident is open, 6 after (up to 15); elsewhere in the state 2 each (up to 6)."),
