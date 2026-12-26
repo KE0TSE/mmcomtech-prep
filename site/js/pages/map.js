@@ -166,11 +166,16 @@ async function refresh() {
 		} catch (e) {
 			r = { status: { ok: false, note: e.message } };
 		}
-		if (mine === run) status[k] = r.status;
+		if (mine !== run || !root) return;
+		status[k] = r.status;
+		if (k !== "local" && next.length) {
+			items = next.sort((a, b) => b.rank - a.rank);
+			list();
+		}
 	}));
 	if (mine !== run || !root) return;
 	at = Date.now();
-	items = next.sort((a, b) => b.rank - a.rank);
+	items = next;
 	list();
 	const names = { alerts: "weather alerts", fire: "wildfires", quake: "earthquakes", hazards: "volcanoes and hurricanes", tfr: "flight restrictions", nuclear: "nuclear plants", local: "local alerts" };
 	const bad = Object.keys(names).filter((k) => !status[k]?.ok).map((k) => names[k]);

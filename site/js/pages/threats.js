@@ -201,7 +201,8 @@ function sidePanels() {
 // it can't load, so only the list below it shows
 function ntasWidget() {
 	if (!navigator.onLine) return h("p", { class: "small muted" }, "The live DHS status needs a connection.");
-	return h("iframe", { class: "ntas", src: "https://www.dhs.gov/ntas/", title: "National Terrorism Advisory System", width: 170, height: 180, loading: "lazy", scrolling: "no" });
+	const link = h("p", { class: "small muted" }, "Blank or \"Access Denied\"? DHS blocks some VPNs and networks. ", h("a", { href: "https://www.dhs.gov/national-terrorism-advisory-system", target: "_blank", rel: "noopener" }, "Open the DHS page"), ".");
+	return [h("iframe", { class: "ntas", src: "https://www.dhs.gov/ntas/", title: "National Terrorism Advisory System", width: 170, height: 180, loading: "lazy", scrolling: "no" }), link];
 }
 
 // Where to look for the location's own agencies
