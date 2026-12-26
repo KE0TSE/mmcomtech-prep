@@ -136,15 +136,16 @@ function sidePanels() {
 	const tfr = (nat.tfr || []).filter((t) => !st || t.state === st);
 	const news = (list) => feedList(list.slice(0, 6), (x) => h("li", {}, x.url ? h("a", { href: x.url, rel: "noopener", target: "_blank" }, x.title) : h("b", {}, x.title), x.time ? h("div", { class: "small muted" }, when(x.time)) : ""), "Nothing in the last update.");
 	return h("div", { class: "grid" },
+		h("section", { class: "card" }, h("h2", {}, "National Terrorism Advisory System (DHS)"),
+			ntasWidget(),
+			(nat.ntas || []).length ? feedList(nat.ntas, (n) => h("li", {}, h("b", {}, `${n.type}: `), n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.title) : n.title, h("div", { class: "small muted" }, `${n.issued ? "Issued " + when(n.issued) : ""}${n.expires ? " · expires " + when(n.expires) : ""}`), n.summary ? h("p", { class: "small" }, n.summary) : ""), "")
+				: h("p", { class: "small" }, nat.ntasNote || "No current NTAS advisory.", " ", h("a", { href: "https://www.dhs.gov/national-terrorism-advisory-system", target: "_blank", rel: "noopener" }, "Check DHS"))),
 		h("section", { class: "card" }, h("h2", {}, "Local authorities"),
 			h("p", { class: "small muted" }, "Alerts sheriffs, police, and county and state emergency managers sent for your exact spot in the last 48 hours (IPAWS: the phone and broadcast alert system)."),
 			feedList(src.local?.items || [], (a) => h("li", {}, h("b", {}, a.event), h("span", { class: "muted" }, ` · ${a.sender}`), a.active ? "" : h("span", { class: "muted small" }, " · ended"),
 				h("div", { class: "small" }, a.title !== a.event ? a.title : ""), h("details", {}, h("summary", { class: "small" }, "Details"), h("p", { class: "small" }, a.detail), a.instruction ? h("p", { class: "small" }, h("b", {}, "Do: "), a.instruction) : "", a.url ? h("a", { class: "small", href: a.url, target: "_blank", rel: "noopener" }, "More from the agency") : "")),
 				src.local?.status?.ok ? "None in the last 48 hours." : "Not available right now."),
 			agencyLinks()),
-		h("section", { class: "card" }, h("h2", {}, "National Terrorism Advisory System (DHS)"),
-			(nat.ntas || []).length ? feedList(nat.ntas, (n) => h("li", {}, h("b", {}, `${n.type}: `), n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.title) : n.title, h("div", { class: "small muted" }, `${n.issued ? "Issued " + when(n.issued) : ""}${n.expires ? " · expires " + when(n.expires) : ""}`), n.summary ? h("p", { class: "small" }, n.summary) : ""), "")
-				: h("p", { class: "small" }, nat.ntasNote || "No current NTAS advisory.", " ", h("a", { href: "https://www.dhs.gov/national-terrorism-advisory-system", target: "_blank", rel: "noopener" }, "Check DHS"))),
 		h("section", { class: "card" }, h("h2", {}, "Alerts for your location"),
 			feedList(here, (a) => h("li", {}, h("b", {}, a.event), h("span", { class: "muted" }, ` · ${a.severity}`), h("div", { class: "small muted" }, `${a.ends ? "Until " + when(a.ends) + " · " : ""}${a.area}`)), "No Weather Service alerts for your location.")),
 		h("section", { class: "card" }, h("h2", {}, "Civil, nuclear and radiological"),
@@ -170,6 +171,13 @@ function sidePanels() {
 		h("section", { class: "card" }, h("h2", {}, "Department of Justice"), news(nat.doj || []),
 			h("p", { class: "small muted", style: "margin-top:.5rem" }, "Line-of-duty deaths: ", h("a", { href: "https://www.odmp.org/", target: "_blank", rel: "noopener" }, "Officer Down Memorial Page"), ".")),
 		nat.updated ? h("p", { class: "small muted" }, `National feeds updated ${ago(nat.updated)}.`) : "");
+}
+
+// DHS's own status widget (dhs.gov/ntas-widget): live from DHS, at least 170 px wide or its picture is cut off. Offline
+// it can't load, so only the list below it shows (the site's last update)
+function ntasWidget() {
+	if (!navigator.onLine) return h("p", { class: "small muted" }, "The live DHS status needs a connection. From the site's last update:");
+	return h("iframe", { class: "ntas", src: "https://www.dhs.gov/ntas/", title: "National Terrorism Advisory System", width: 170, height: 180, loading: "lazy", scrolling: "no" });
 }
 
 // Where to look for the location's own agencies

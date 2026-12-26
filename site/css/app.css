@@ -91,3 +91,4 @@ details > summary { cursor: pointer; font-weight: 600; padding: .25rem 0; }
 	th, td { border-color: #999; }
 }
 [hidden] { display: none !important; }
+.ntas { display: block; border: 0; width: 170px; height: 180px; margin: 0 0 .75rem; background: #fff; border-radius: 6px; }
