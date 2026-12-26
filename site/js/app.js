@@ -10,10 +10,11 @@ import { config as reportsConfig, wasOn } from "./reports.js";
 import * as plan from "./pages/plan.js";
 import * as library from "./pages/library.js";
 import * as comms from "./pages/comms.js";
+import * as radio from "./pages/radio.js";
 import * as settings from "./pages/settings.js";
 import * as about from "./pages/about.js";
 
-const PAGES = { "": threats, map: livemap, roads, reports, plan, library, comms, settings, about };
+const PAGES = { "": threats, map: livemap, roads, reports, plan, library, comms, radio, settings, about };
 const app = $("#app");
 let current = null;
 

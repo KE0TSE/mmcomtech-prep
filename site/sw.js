@@ -1,7 +1,7 @@
 // Offline: the app itself is kept on install and refreshed on each visit; the agencies' live data always comes fresh (the app
 // keeps its own last check and says how old it is); map tiles you have
 // looked at are kept (up to TILE_MAX); library documents are kept only when you save them (library.js, its own cache)
-const VERSION = "v12";
+const VERSION = "v13";
 const APP = `mmct-app-${VERSION}`;
 const DATA = "mmct-site-data";
 const TILES = "mmct-tiles";
@@ -12,7 +12,7 @@ const SHELL = [
 	"vendor/leaflet/leaflet.css", "vendor/leaflet/leaflet.js",
 	"vendor/leaflet/images/marker-icon.png", "vendor/leaflet/images/marker-icon-2x.png", "vendor/leaflet/images/marker-shadow.png",
 	"js/app.js", "js/util.js", "js/store.js", "js/feeds.js", "js/threat.js", "js/roads.js", "js/reports.js", "js/guides.js", "js/comms-data.js",
-	"js/pages/threats.js", "js/pages/map.js", "js/pages/roads.js", "js/pages/reports.js", "js/pages/plan.js", "js/pages/library.js", "js/pages/comms.js", "js/pages/settings.js", "js/pages/about.js",
+	"js/pages/threats.js", "js/pages/map.js", "js/pages/roads.js", "js/pages/reports.js", "js/pages/plan.js", "js/pages/library.js", "js/pages/comms.js", "js/pages/radio.js", "js/pages/settings.js", "js/pages/about.js",
 	"data/library-sources.json",
 ];
 

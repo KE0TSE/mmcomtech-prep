@@ -6,6 +6,7 @@ A free preparedness web app from MM ComTech (KE0TSE). It works on a phone or com
 - **Live map:** the whole country at once: Weather Service alerts, radar, wildfires, earthquakes, volcanoes, hurricanes, flight restrictions and nuclear plants, with a list of the biggest ones.
 - **Bug-out plan:** pick the level that means leave, rally points with directions, a go-bag checklist, print it all.
 - **Roads:** conditions near you now and for the next 12 hours, from highway pavement sensors, weather stations, warnings and the forecast (rules in `site/js/roads.js`).
+- **Web Flasher/CPS:** the MM ComTech web flasher (KE0TSE/RadioFoundry) in the page, with links to the codeplug editor and the MM ComTech CPS. The menu waits while a radio is being read or written.
 - **Reports from Locals:** a form for what people see near them (closures, disasters, police or government activity, outages) and the list and map of it. Trusted reporters' reports also show on the Threats, Live map and Roads maps. The service is `service/reports.js`, part of the MM ComTech Cloudflare Worker; its switches are in the comment at the top.
 - **Library:** survival manuals and government guides to save for offline use, a private place for your own files (kept in the browser), and quick guides built in.
 - **SkywarnPlus-NG:** optional; reads your own node's public alert list once the node allows it (Settings has the steps).
