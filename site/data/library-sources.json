@@ -28,8 +28,9 @@
 			"title": "Nuclear War Survival Skills (ORNL-5037)",
 			"by": "Cresson Kearny, Oak Ridge National Laboratory (1979, public domain edition)",
 			"about": "Expedient fallout shelters, ventilation, water and food storage, a homemade fallout meter.",
-			"url": "https://apps.dtic.mil/sti/tr/pdf/ADA328301.pdf",
-			"page": "https://www.osti.gov/biblio/5866926"
+			"url": "https://www.osti.gov/servlets/purl/814213",
+			"mirrors": ["https://apps.dtic.mil/sti/tr/pdf/ADA328301.pdf"],
+			"page": "https://www.osti.gov/biblio/814213"
 		},
 		{
 			"id": "fema-nuc-72h",
