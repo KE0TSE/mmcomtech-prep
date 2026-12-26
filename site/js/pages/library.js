@@ -55,20 +55,27 @@ export async function render(el) {
 					} }, "Save offline")));
 		})));
 	};
+	const total = (lib.docs || []).reduce((sum, d) => sum + (d.file && d.bytes || 0), 0);
 	const all = h("button", { class: "primary", onclick: async () => {
 		all.disabled = true;
 		let n = 0;
+		const failed = [];
+		// Ask the browser not to clear the manuals when the device runs low on space
+		await navigator.storage?.persist?.().catch(() => false);
 		const mine = (lib.docs || []).filter((d) => d.file);
 		for (const d of mine) {
 			msg.textContent = `Saving ${++n} of ${mine.length}: ${d.title}…`;
 			try {
 				if (!(await saved(src(d)))) await save(src(d));
-			} catch { /* reported below by the list */ }
+			} catch {
+				failed.push(d.title);
+			}
 		}
-		msg.textContent = "Done. Saved documents open with no connection.";
+		msg.textContent = failed.length ? `Not saved: ${failed.join("; ")}. Check your connection and free space, then try again.`
+			: "Done. Saved documents open with no connection.";
 		all.disabled = false;
 		fill();
-	} }, "Save all for offline");
+	} }, `Save all for offline${total ? ` (${Math.round(total / 1048576)} MB)` : ""}`);
 
 	el.replaceChildren(
 		h("h1", {}, "Survival library"),
