@@ -159,7 +159,7 @@ def tfr_shapes():
 
 
 def nuclear():
-    q = '[out:json][timeout:120];area["ISO3166-1"="US"][admin_level=2]->.us;nwr["power"="plant"]["plant:source"="nuclear"](area.us);out center tags;'
+    q = '[out:json][timeout:120];nwr["power"="plant"]["plant:source"="nuclear"](24,-125,49.5,-66);out center tags;'
     for host in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"):
         try:
             j = json.loads(get(host, data=urllib.parse.urlencode({"data": q}).encode(), timeout=180))
@@ -263,8 +263,7 @@ def main():
             NEW.append("nuclear")
     except Exception as e:
         print(f"nuclear: {e}", file=sys.stderr)
-        if not (data / "nuclear.json").exists():
-            (data / "nuclear.json").write_text(json.dumps({"plants": [], "note": str(e)}))
+        (data / "nuclear.json").write_text((pathlib.Path(__file__).parent / "nuclear-plants.json").read_text())
 
     if "--no-library" not in sys.argv:
         (data / "library.json").write_text(json.dumps(library(), indent=1))

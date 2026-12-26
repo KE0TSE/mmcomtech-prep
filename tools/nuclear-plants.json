@@ -1,0 +1,329 @@
+{
+ "note": "US nuclear plant sites, positions to about a mile: used when OpenStreetMap doesn't answer (tools/fetch_data.py)",
+ "plants": [
+  {
+   "name": "Arkansas Nuclear One nuclear plant",
+   "operator": "",
+   "lat": 35.31,
+   "lon": -93.231
+  },
+  {
+   "name": "Beaver Valley nuclear plant",
+   "operator": "",
+   "lat": 40.622,
+   "lon": -80.431
+  },
+  {
+   "name": "Braidwood nuclear plant",
+   "operator": "",
+   "lat": 41.243,
+   "lon": -88.229
+  },
+  {
+   "name": "Browns Ferry nuclear plant",
+   "operator": "",
+   "lat": 34.704,
+   "lon": -87.119
+  },
+  {
+   "name": "Brunswick nuclear plant",
+   "operator": "",
+   "lat": 33.958,
+   "lon": -78.01
+  },
+  {
+   "name": "Byron nuclear plant",
+   "operator": "",
+   "lat": 42.074,
+   "lon": -89.282
+  },
+  {
+   "name": "Callaway nuclear plant",
+   "operator": "",
+   "lat": 38.762,
+   "lon": -91.78
+  },
+  {
+   "name": "Calvert Cliffs nuclear plant",
+   "operator": "",
+   "lat": 38.432,
+   "lon": -76.442
+  },
+  {
+   "name": "Catawba nuclear plant",
+   "operator": "",
+   "lat": 35.051,
+   "lon": -81.07
+  },
+  {
+   "name": "Clinton nuclear plant",
+   "operator": "",
+   "lat": 40.172,
+   "lon": -88.835
+  },
+  {
+   "name": "Columbia nuclear plant",
+   "operator": "",
+   "lat": 46.471,
+   "lon": -119.334
+  },
+  {
+   "name": "Comanche Peak nuclear plant",
+   "operator": "",
+   "lat": 32.298,
+   "lon": -97.785
+  },
+  {
+   "name": "Cooper nuclear plant",
+   "operator": "",
+   "lat": 40.362,
+   "lon": -95.641
+  },
+  {
+   "name": "Davis-Besse nuclear plant",
+   "operator": "",
+   "lat": 41.597,
+   "lon": -83.086
+  },
+  {
+   "name": "Diablo Canyon nuclear plant",
+   "operator": "",
+   "lat": 35.211,
+   "lon": -120.856
+  },
+  {
+   "name": "Donald C. Cook nuclear plant",
+   "operator": "",
+   "lat": 41.976,
+   "lon": -86.566
+  },
+  {
+   "name": "Dresden nuclear plant",
+   "operator": "",
+   "lat": 41.39,
+   "lon": -88.268
+  },
+  {
+   "name": "Farley nuclear plant",
+   "operator": "",
+   "lat": 31.223,
+   "lon": -85.112
+  },
+  {
+   "name": "Fermi nuclear plant",
+   "operator": "",
+   "lat": 41.963,
+   "lon": -83.258
+  },
+  {
+   "name": "FitzPatrick nuclear plant",
+   "operator": "",
+   "lat": 43.523,
+   "lon": -76.398
+  },
+  {
+   "name": "Ginna nuclear plant",
+   "operator": "",
+   "lat": 43.278,
+   "lon": -77.31
+  },
+  {
+   "name": "Grand Gulf nuclear plant",
+   "operator": "",
+   "lat": 32.007,
+   "lon": -91.048
+  },
+  {
+   "name": "Hatch nuclear plant",
+   "operator": "",
+   "lat": 31.934,
+   "lon": -82.344
+  },
+  {
+   "name": "Salem and Hope Creek nuclear plant",
+   "operator": "",
+   "lat": 39.465,
+   "lon": -75.537
+  },
+  {
+   "name": "LaSalle nuclear plant",
+   "operator": "",
+   "lat": 41.246,
+   "lon": -88.669
+  },
+  {
+   "name": "Limerick nuclear plant",
+   "operator": "",
+   "lat": 40.224,
+   "lon": -75.587
+  },
+  {
+   "name": "McGuire nuclear plant",
+   "operator": "",
+   "lat": 35.432,
+   "lon": -80.948
+  },
+  {
+   "name": "Millstone nuclear plant",
+   "operator": "",
+   "lat": 41.309,
+   "lon": -72.168
+  },
+  {
+   "name": "Monticello nuclear plant",
+   "operator": "",
+   "lat": 45.334,
+   "lon": -93.849
+  },
+  {
+   "name": "Nine Mile Point nuclear plant",
+   "operator": "",
+   "lat": 43.521,
+   "lon": -76.407
+  },
+  {
+   "name": "North Anna nuclear plant",
+   "operator": "",
+   "lat": 38.061,
+   "lon": -77.79
+  },
+  {
+   "name": "Oconee nuclear plant",
+   "operator": "",
+   "lat": 34.794,
+   "lon": -82.898
+  },
+  {
+   "name": "Palisades nuclear plant",
+   "operator": "",
+   "lat": 42.323,
+   "lon": -86.315
+  },
+  {
+   "name": "Palo Verde nuclear plant",
+   "operator": "",
+   "lat": 33.388,
+   "lon": -112.862
+  },
+  {
+   "name": "Peach Bottom nuclear plant",
+   "operator": "",
+   "lat": 39.759,
+   "lon": -76.269
+  },
+  {
+   "name": "Perry nuclear plant",
+   "operator": "",
+   "lat": 41.801,
+   "lon": -81.143
+  },
+  {
+   "name": "Point Beach nuclear plant",
+   "operator": "",
+   "lat": 44.281,
+   "lon": -87.536
+  },
+  {
+   "name": "Prairie Island nuclear plant",
+   "operator": "",
+   "lat": 44.622,
+   "lon": -92.633
+  },
+  {
+   "name": "Quad Cities nuclear plant",
+   "operator": "",
+   "lat": 41.726,
+   "lon": -90.31
+  },
+  {
+   "name": "River Bend nuclear plant",
+   "operator": "",
+   "lat": 30.757,
+   "lon": -91.333
+  },
+  {
+   "name": "H. B. Robinson nuclear plant",
+   "operator": "",
+   "lat": 34.401,
+   "lon": -80.159
+  },
+  {
+   "name": "St. Lucie nuclear plant",
+   "operator": "",
+   "lat": 27.349,
+   "lon": -80.246
+  },
+  {
+   "name": "Seabrook nuclear plant",
+   "operator": "",
+   "lat": 42.899,
+   "lon": -70.851
+  },
+  {
+   "name": "Sequoyah nuclear plant",
+   "operator": "",
+   "lat": 35.227,
+   "lon": -85.092
+  },
+  {
+   "name": "Shearon Harris nuclear plant",
+   "operator": "",
+   "lat": 35.633,
+   "lon": -78.955
+  },
+  {
+   "name": "South Texas Project nuclear plant",
+   "operator": "",
+   "lat": 28.795,
+   "lon": -96.048
+  },
+  {
+   "name": "Surry nuclear plant",
+   "operator": "",
+   "lat": 37.166,
+   "lon": -76.698
+  },
+  {
+   "name": "Susquehanna nuclear plant",
+   "operator": "",
+   "lat": 41.092,
+   "lon": -76.147
+  },
+  {
+   "name": "Turkey Point nuclear plant",
+   "operator": "",
+   "lat": 25.434,
+   "lon": -80.331
+  },
+  {
+   "name": "V. C. Summer nuclear plant",
+   "operator": "",
+   "lat": 34.296,
+   "lon": -81.32
+  },
+  {
+   "name": "Vogtle nuclear plant",
+   "operator": "",
+   "lat": 33.142,
+   "lon": -81.765
+  },
+  {
+   "name": "Waterford nuclear plant",
+   "operator": "",
+   "lat": 29.995,
+   "lon": -90.471
+  },
+  {
+   "name": "Watts Bar nuclear plant",
+   "operator": "",
+   "lat": 35.603,
+   "lon": -84.79
+  },
+  {
+   "name": "Wolf Creek nuclear plant",
+   "operator": "",
+   "lat": 38.239,
+   "lon": -95.689
+  }
+ ]
+}

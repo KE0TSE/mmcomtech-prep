@@ -1,7 +1,7 @@
 // Offline: the app itself is kept on install and refreshed on each visit; the agencies' live data always comes fresh (the app
 // keeps its own last check and says how old it is); map tiles you have
 // looked at are kept (up to TILE_MAX); library documents are kept only when you save them (library.js, its own cache)
-const VERSION = "v2";
+const VERSION = "v3";
 const APP = `mmct-app-${VERSION}`;
 const DATA = "mmct-site-data";
 const TILES = "mmct-tiles";
@@ -17,7 +17,7 @@ const SHELL = [
 ];
 
 self.addEventListener("install", (e) => {
-	e.waitUntil(caches.open(APP).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+	e.waitUntil(caches.open(APP).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -63,7 +63,8 @@ self.addEventListener("fetch", (e) => {
 		// The app: the network first so a new version shows at once, the kept copy offline
 		if (url.origin === location.origin && !url.pathname.includes("/data/")) {
 			try {
-				const r = await fetch(req);
+				// Checked with the site each time, so an update never runs half old and half new
+				const r = await fetch(req.mode === "navigate" ? req : new Request(req, { cache: "no-cache" }));
 				if (r.ok) (await caches.open(APP)).put(req, r.clone());
 				return r;
 			} catch {
