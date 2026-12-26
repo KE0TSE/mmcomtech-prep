@@ -1,39 +1,144 @@
 {
-	"note": "Public domain U.S. government publications. tools/fetch_data.py downloads each into site/library/ for offline use and writes data/library.json; one that fails to download stays a link.",
+	"note": "Documents that may be shared: U.S. government publications marked for public release or carrying no restriction, books old enough to be in the public domain, and a few whose owners allow free sharing (see each one's 'by'). Most are kept in site/library/; tools/fetch_data.py downloads the rest and writes data/library.json.",
 	"docs": [
 		{
-			"id": "are-you-ready",
-			"title": "Are You Ready? An In-Depth Guide to Citizen Preparedness",
-			"by": "FEMA / Ready.gov (P-2064, 2020)",
-			"about": "Planning, kits, and what to do before, during and after each kind of disaster. Start here.",
-			"url": "https://www.ready.gov/sites/default/files/2021-03/are-you-ready-guide.pdf",
-			"page": "https://www.ready.gov/collection/are-you-ready"
-		},
-		{
 			"id": "fm-21-76-1",
+			"cat": "Survival",
 			"title": "FM 21-76-1 Multiservice Procedures for Survival, Evasion, and Recovery",
 			"by": "U.S. Army, Marine Corps, Navy, Air Force (1999)",
 			"about": "Pocket survival reference: water, food, shelter, fire, navigation, signaling, first aid.",
 			"url": "https://irp.fas.org/doddir/army/fm21-76-1.pdf"
 		},
 		{
+			"id": "atp-3-50-21",
+			"cat": "Survival",
+			"title": "ATP 3-50.21 Survival",
+			"by": "U.S. Army (2018)",
+			"about": "The current Army survival manual: planning, shelter, water, fire, food, and each climate."
+		},
+		{
 			"id": "fm-21-76",
+			"cat": "Survival",
 			"title": "FM 21-76 Survival",
 			"by": "U.S. Army (1992, approved for public release)",
 			"about": "The Army survival manual: psychology, shelters, water, plants and animals, firecraft, navigation.",
 			"url": "https://www.bits.de/NRANEU/others/amd-us-archive/FM21-76(92).pdf"
 		},
 		{
-			"id": "nwss-1979",
-			"title": "Nuclear War Survival Skills (ORNL-5037)",
-			"by": "Cresson Kearny, Oak Ridge National Laboratory (1979, public domain edition)",
-			"about": "Expedient fallout shelters, ventilation, water and food storage, a homemade fallout meter.",
-			"url": "https://www.osti.gov/servlets/purl/814213",
-			"mirrors": ["https://apps.dtic.mil/sti/tr/pdf/ADA328301.pdf"],
-			"page": "https://www.osti.gov/biblio/814213"
+			"id": "usmc-winter",
+			"cat": "Survival",
+			"title": "Winter Survival Course Handbook",
+			"by": "U.S. Marine Corps Mountain Warfare Training Center (2002)",
+			"about": "Cold, snow and mountains: shelters, fire, water, avalanche and cold injuries."
+		},
+		{
+			"id": "usmc-summer",
+			"cat": "Survival",
+			"title": "Summer Survival Course Handbook",
+			"by": "U.S. Marine Corps Mountain Warfare Training Center (2002)",
+			"about": "Mountain survival in warm months: water, traps, fishing, navigation, signaling."
+		},
+		{
+			"id": "fm-31-70",
+			"cat": "Survival",
+			"title": "FM 31-70 Basic Cold Weather Manual",
+			"by": "U.S. Army (1968)",
+			"about": "Living and moving in the cold: clothing, tents, skis, snowshoes, sleds."
+		},
+		{
+			"id": "fm-90-3",
+			"cat": "Survival",
+			"title": "FM 90-3 Desert Operations",
+			"by": "U.S. Army (1993)",
+			"about": "Heat, water needs and what the desert does to people and machines."
+		},
+		{
+			"id": "fm-90-5",
+			"cat": "Survival",
+			"title": "FM 90-5 Jungle Operations",
+			"by": "U.S. Army (1982)",
+			"about": "Jungle living, movement, navigation and health."
+		},
+		{
+			"id": "cia-survival",
+			"cat": "Survival",
+			"title": "Introduction to Survival",
+			"by": "CIA (released 2000)",
+			"about": "A declassified survival course, scanned from typed pages."
+		},
+		{
+			"id": "usap-field",
+			"cat": "Survival",
+			"title": "Continental Field Manual: Program Information",
+			"by": "U.S. Antarctic Program, National Science Foundation",
+			"about": "How Antarctic field parties plan, check in and stay safe."
+		},
+		{
+			"id": "usda-canning",
+			"cat": "Survival",
+			"title": "Complete Guide to Home Canning",
+			"by": "USDA (2015)",
+			"about": "Safe canning times and pressures. Follow it exactly: wrong canning can cause botulism."
+		},
+		{
+			"id": "no-doctor",
+			"cat": "First aid and health",
+			"title": "Where There Is No Doctor",
+			"by": "Hesperian Health Guides (2011). © Hesperian, shared free as its notice allows",
+			"about": "Health care when no doctor can be reached. Medicines and doses change: check with a professional whenever you can."
+		},
+		{
+			"id": "no-dentist",
+			"cat": "First aid and health",
+			"title": "Where There Is No Dentist",
+			"by": "Hesperian Health Guides (2010). © Hesperian, shared free as its notice allows",
+			"about": "Tooth and gum care and emergencies when no dentist can be reached."
+		},
+		{
+			"id": "tccc",
+			"cat": "First aid and health",
+			"title": "Tactical Combat Casualty Care Handbook",
+			"by": "U.S. Army, Center for Army Lessons Learned (2017)",
+			"about": "Bleeding, airway and breathing care for trained responders. Newer than FM 4-25.11 on tourniquets."
+		},
+		{
+			"id": "fm-4-25-11",
+			"cat": "First aid and health",
+			"title": "FM 4-25.11 First Aid",
+			"by": "U.S. Army, Navy and Air Force (2002)",
+			"about": "Basic first aid. Some advice is dated: a current first aid class comes first."
+		},
+		{
+			"id": "fm-21-10",
+			"cat": "First aid and health",
+			"title": "FM 21-10 Field Hygiene and Sanitation",
+			"by": "U.S. Army and Marine Corps (2000)",
+			"about": "Clean water, latrines, food safety, insects, heat and cold."
+		},
+		{
+			"id": "navmed-5010-9",
+			"cat": "First aid and health",
+			"title": "Manual of Preventive Medicine, Chapter 9",
+			"by": "U.S. Navy (1991)",
+			"about": "Preventive medicine in the field: water, waste and heat."
+		},
+		{
+			"id": "fm-21-26",
+			"cat": "Navigation and signals",
+			"title": "FM 21-26 Map Reading and Land Navigation",
+			"by": "U.S. Army (1993)",
+			"about": "Maps, compass, terrain, and finding your way without either."
+		},
+		{
+			"id": "fm-21-60",
+			"cat": "Navigation and signals",
+			"title": "FM 21-60 Visual Signals",
+			"by": "U.S. Army (1987)",
+			"about": "Hand, light, panel and ground-to-air signals."
 		},
 		{
 			"id": "fema-nuc-72h",
+			"cat": "Nuclear and radiation",
 			"title": "Nuclear Detonation Response Guidance: Planning for the First 72 Hours",
 			"by": "FEMA (2023)",
 			"about": "What responders and the public do in the first three days after a nuclear detonation.",
@@ -41,18 +146,212 @@
 		},
 		{
 			"id": "fema-nuc-planning",
+			"cat": "Nuclear and radiation",
 			"title": "Planning Guidance for Response to a Nuclear Detonation, Third Edition",
 			"by": "FEMA (2022)",
 			"about": "Damage and fallout zones, shelter and evacuation timing, the science behind 'get inside, stay inside'.",
 			"url": "https://www.fema.gov/sites/default/files/documents/fema_nuc-detonation-planning-guide.pdf"
+		},
+		{
+			"id": "nwss-1979",
+			"cat": "Nuclear and radiation",
+			"title": "Nuclear War Survival Skills (ORNL-5037)",
+			"by": "Cresson Kearny, Oak Ridge National Laboratory (1979, public domain edition)",
+			"about": "Expedient fallout shelters, ventilation, water and food storage, a homemade fallout meter.",
+			"url": "https://www.osti.gov/servlets/purl/814213",
+			"mirrors": [
+				"https://apps.dtic.mil/sti/tr/pdf/ADA328301.pdf"
+			],
+			"page": "https://www.osti.gov/biblio/814213"
+		},
+		{
+			"id": "nwss-1987",
+			"cat": "Nuclear and radiation",
+			"title": "Nuclear War Survival Skills, 1987 edition",
+			"by": "Cresson Kearny. Additions © 1986 Cresson H. Kearny; may be reproduced under the notice inside",
+			"about": "The updated and expanded edition."
+		},
+		{
+			"id": "family-shelter",
+			"cat": "Nuclear and radiation",
+			"title": "Family Shelter Designs",
+			"by": "Department of Defense, Office of Civil Defense (1962)",
+			"about": "Home fallout shelter plans, above and below ground."
+		},
+		{
+			"id": "sm-3-11",
+			"cat": "Nuclear and radiation",
+			"title": "Personal and Family Survival",
+			"by": "Department of Defense, Office of Civil Defense (1966)",
+			"about": "The civil defense course students were given."
+		},
+		{
+			"id": "fm-3-3-1",
+			"cat": "Nuclear and radiation",
+			"title": "FM 3-3-1 Nuclear Contamination Avoidance",
+			"by": "U.S. Army and Marine Corps (1994)",
+			"about": "Fallout prediction, radiation monitoring and exposure."
+		},
+		{
+			"id": "fm-3-4",
+			"cat": "Nuclear and radiation",
+			"title": "FM 3-4 NBC Protection",
+			"by": "U.S. Army and Marine Corps (1992, changed 1996)",
+			"about": "Masks, suits and shelter against nuclear, biological and chemical hazards."
+		},
+		{
+			"id": "are-you-ready",
+			"cat": "Planning and threats",
+			"title": "Are You Ready? An In-Depth Guide to Citizen Preparedness",
+			"by": "FEMA / Ready.gov (P-2064, 2020)",
+			"about": "Planning, kits, and what to do before, during and after each kind of disaster. Start here.",
+			"url": "https://www.ready.gov/sites/default/files/2021-03/are-you-ready-guide.pdf",
+			"page": "https://www.ready.gov/collection/are-you-ready"
+		},
+		{
+			"id": "dod-prep",
+			"cat": "Planning and threats",
+			"title": "Emergency Preparedness Guidance",
+			"by": "Department of Defense",
+			"about": "Plans, kits and contacts for military families."
+		},
+		{
+			"id": "emp-satellites",
+			"cat": "Planning and threats",
+			"title": "Collateral Damage to Satellites from an EMP Attack",
+			"by": "Defense Threat Reduction Agency (2010)",
+			"about": "What a high-altitude burst does to satellites."
+		},
+		{
+			"id": "risk-index",
+			"cat": "Planning and threats",
+			"title": "National Risk Index Technical Documentation",
+			"by": "FEMA (December 2025)",
+			"about": "How FEMA scores each county for 18 natural hazards."
+		},
+		{
+			"id": "uk-risk",
+			"cat": "Planning and threats",
+			"title": "National Risk Register 2025",
+			"by": "UK Cabinet Office. © Crown copyright 2025, Open Government Licence v3.0",
+			"about": "How the UK ranks its serious risks, from blackouts to pandemics."
+		},
+		{
+			"id": "stp-21-1",
+			"cat": "Military skills",
+			"title": "STP 21-1 Soldier's Manual of Common Tasks, Level 1",
+			"by": "U.S. Army (2007)",
+			"about": "Step-by-step tasks: first aid, navigation, protection, communication."
+		},
+		{
+			"id": "stp-21-24",
+			"cat": "Military skills",
+			"title": "STP 21-24 Common Tasks, Levels 2 to 4",
+			"by": "U.S. Army (2006)",
+			"about": "The same for team leaders."
+		},
+		{
+			"id": "tc-3-97-61",
+			"cat": "Military skills",
+			"title": "TC 3-97.61 Military Mountaineering",
+			"by": "U.S. Army (November 2025)",
+			"about": "Ropes, knots, anchors, climbing, snow and ice travel."
+		},
+		{
+			"id": "fm-20-3",
+			"cat": "Military skills",
+			"title": "FM 20-3 Camouflage, Concealment and Decoys",
+			"by": "U.S. Army (1999)",
+			"about": "Staying unseen."
+		},
+		{
+			"id": "fm-5-103",
+			"cat": "Military skills",
+			"title": "FM 5-103 Survivability",
+			"by": "U.S. Army (1985)",
+			"about": "Protective positions and bunkers."
+		},
+		{
+			"id": "fm-3-06",
+			"cat": "Military skills",
+			"title": "FM 3-06 Urban Operations",
+			"by": "U.S. Army (2003)",
+			"about": "How cities work and fail under stress."
+		},
+		{
+			"id": "fm-3-25-150",
+			"cat": "Military skills",
+			"title": "FM 3-25.150 Combatives",
+			"by": "U.S. Army (2002)",
+			"about": "Hand-to-hand fighting."
+		},
+		{
+			"id": "ma-1-02",
+			"cat": "Military skills",
+			"title": "MA-1.02 Fundamentals of Martial Arts",
+			"by": "U.S. Marine Corps",
+			"about": "Lesson outline."
+		},
+		{
+			"id": "bsa-1911",
+			"cat": "Classic woodcraft",
+			"title": "Boy Scouts Handbook, first edition",
+			"by": "Boy Scouts of America (1911), Project Gutenberg",
+			"about": "Campcraft, tracking, signaling and first aid as taught in 1911. The first aid is history, not advice."
+		},
+		{
+			"id": "woodcraft-1913",
+			"cat": "Classic woodcraft",
+			"title": "The Book of Woodcraft",
+			"by": "Ernest Thompson Seton (1913)",
+			"about": "Camping, tracking, plants and trail signs."
+		},
+		{
+			"id": "shelters-shacks",
+			"cat": "Classic woodcraft",
+			"title": "Shelters, Shacks and Shanties",
+			"by": "D. C. Beard (1914), Project Gutenberg",
+			"about": "Shelters to build, from a lean-to to a log cabin."
+		},
+		{
+			"id": "deadfalls",
+			"cat": "Classic woodcraft",
+			"title": "Deadfalls and Snares",
+			"by": "A. R. Harding (1907)",
+			"about": "Old-time traps. Trapping is regulated: check your state's laws first."
+		},
+		{
+			"id": "paleo",
+			"cat": "Classic woodcraft",
+			"title": "Paleo-Pocalypse",
+			"by": "Rowan WalkingWolf. CC BY-NC-SA 4.0",
+			"about": "Primitive tools made from modern scrap: points, cordage and bows."
 		}
 	],
 	"links": [
-		{ "title": "Ready.gov: build a kit", "url": "https://www.ready.gov/kit" },
-		{ "title": "Ready.gov: make a plan", "url": "https://www.ready.gov/plan" },
-		{ "title": "Ready.gov: emergency alerts", "url": "https://www.ready.gov/alerts" },
-		{ "title": "CDC: radiation emergencies", "url": "https://www.cdc.gov/radiation-emergencies/" },
-		{ "title": "American Red Cross: first aid steps", "url": "https://www.redcross.org/take-a-class/first-aid/performing-first-aid/first-aid-steps" },
-		{ "title": "FEMA: disaster assistance", "url": "https://www.disasterassistance.gov/" }
+		{
+			"title": "Ready.gov: build a kit",
+			"url": "https://www.ready.gov/kit"
+		},
+		{
+			"title": "Ready.gov: make a plan",
+			"url": "https://www.ready.gov/plan"
+		},
+		{
+			"title": "Ready.gov: emergency alerts",
+			"url": "https://www.ready.gov/alerts"
+		},
+		{
+			"title": "CDC: radiation emergencies",
+			"url": "https://www.cdc.gov/radiation-emergencies/"
+		},
+		{
+			"title": "American Red Cross: first aid steps",
+			"url": "https://www.redcross.org/take-a-class/first-aid/performing-first-aid/first-aid-steps"
+		},
+		{
+			"title": "FEMA: disaster assistance",
+			"url": "https://www.disasterassistance.gov/"
+		}
 	]
 }

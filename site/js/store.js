@@ -7,6 +7,8 @@ const DEFAULTS = {
 	bugout: 5,		// the threat level that means go
 	notify: false,		// a browser notification when the level reaches bugout
 	sound: true,		// a tone too
+	speak: false,		// read new alerts for the location aloud
+	node: "",		// a SkywarnPlus-NG dashboard's address
 	rally: [],		// [{ name, lat, lon, note }]
 	people: [],		// [{ name, call, phone, note }]
 	channels: [],		// [{ name, f, dup, tone }]: the family's own, for the plan and the CHIRP file

@@ -27,13 +27,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # The library and the plant list change rarely: kept for the week, so the hourly runs don't download them again
+      # The two manuals not kept in the repository and the plant list change rarely: kept for the week, so the hourly runs don't download them again
       - id: week
         run: echo "n=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         with:
           path: |
-            site/library
+            site/library/fm-21-76.pdf
+            site/library/nwss-1979.pdf
             site/data/nuclear.json
           key: weekly-${{ steps.week.outputs.n }}-${{ hashFiles('site/data/library-sources.json') }}-${{ github.run_id }}
           restore-keys: |
@@ -47,7 +48,8 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: |
-            site/library
+            site/library/fm-21-76.pdf
+            site/library/nwss-1979.pdf
             site/data/nuclear.json
           key: weekly-${{ steps.week.outputs.n }}-${{ hashFiles('site/data/library-sources.json') }}-${{ github.run_id }}
       - uses: actions/configure-pages@v5

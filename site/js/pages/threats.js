@@ -4,6 +4,8 @@ import { load, save, saveLast, loadLast } from "../store.js";
 import * as feeds from "../feeds.js";
 import { ACTIONS, assess, LEVELS, CIVIL } from "../threat.js";
 import { showBanner } from "../app.js";
+import { lastRoads } from "./roads.js";
+import { ROAD } from "../roads.js";
 
 const EVERY = 5 * 60e3, KEEP = 12 * 3600e3;
 let report = loadLast();	// { level, score, reasons, action, at, place, sources }
@@ -39,18 +41,23 @@ export async function check() {
 				place = { lat, lon, state: "", county: "", city: "" };
 			}
 		}
-		const [weather, local, quake, fire, fema, space, national, nuclear] = await Promise.all([
+		const [weather, local, quake, fire, fema, space, national, nuclear, node] = await Promise.all([
 			feeds.weather(lat, lon, place.state), feeds.local(lat, lon), feeds.quakes(lat, lon, s.radius), feeds.fires(lat, lon, s.radius),
 			feeds.fema(place.state, place.county), feeds.space(), feeds.national(), feeds.nuclearPlants(lat, lon, s.radius),
+			s.node ? feeds.node(s.node) : null,
 		]);
-		const sources = { weather, local, quake, fire, fema, space, national, nuclear };
+		// The node hears the same warnings another way: when the Weather Service doesn't answer here, its list stands in
+		if (node?.status.ok && !weather.status.ok) Object.assign(weather, { items: node.items, status: { ok: true, note: "from your node" }, viaNode: true });
+		const sources = { ...(node ? { node } : {}), weather, local, quake, fire, fema, space, national, nuclear };
 		// A source that didn't answer keeps what it said last time (up to KEEP), marked as old
 		const was = report?.place?.lat === lat && report?.place?.lon === lon ? report.sources || {} : {};
 		for (const [k, v] of Object.entries(sources)) {
 			if (v.status.ok) v.at = Date.now();
 			else if (was[k]?.at && Date.now() - was[k].at < KEEP) sources[k] = { ...was[k], stale: true, status: v.status };
 		}
+		const before = report?.place?.lat === lat && report?.place?.lon === lon && Date.now() - new Date(report.at).getTime() < KEEP ? report : null;
 		report = { ...assess(sources, s.override), place, sources };
+		if (s.speak && before && sources.weather.status.ok) speakNew(before.sources?.weather?.items, sources.weather.items);
 		saveLast(report);
 		showBanner(report);
 		if (root?.isConnected) draw();
@@ -59,6 +66,27 @@ export async function check() {
 		running = null;
 	});
 	return running;
+}
+
+// New alerts for the location read aloud, and the all clear, the way SkywarnPlus announces them on a repeater
+const events = (items) => new Set((items || []).filter((a) => a.here && !(a.ends && Date.parse(a.ends) < Date.now())).map((a) => a.event));
+export function speechFor(was, now) {
+	const a = events(was), b = events(now);
+	const fresh = [...b].filter((e) => !a.has(e));
+	if (fresh.length) return `Weather alert for your location. ${fresh.join(". ")}.`;
+	return a.size && !b.size ? "All clear. No weather alerts for your location." : "";
+}
+function speakNew(was, now) {
+	const text = speechFor(was, now);
+	if (text) say(text);
+}
+export function say(text) {
+	try {
+		speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+		return true;
+	} catch {
+		return false;	// no voice on this device
+	}
 }
 
 export function render(el) {
@@ -164,6 +192,8 @@ function sidePanels() {
 			ntasWidget(),
 			(nat.ntas || []).length ? feedList(nat.ntas, (n) => h("li", {}, h("b", {}, `${n.type}: `), n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.title) : n.title, h("div", { class: "small muted" }, `${n.issued ? "Issued " + when(n.issued) : ""}${n.expires ? " · expires " + when(n.expires) : ""}`), n.summary ? h("p", { class: "small" }, n.summary) : "", n.locations?.length ? h("p", { class: "small" }, h("b", {}, "Where: "), n.locations.join(", ")) : ""), "")
 				: h("p", { class: "small" }, nat.ntasNote || "No current NTAS advisory.", " ", h("a", { href: "https://www.dhs.gov/national-terrorism-advisory-system", target: "_blank", rel: "noopener" }, "Check DHS"))),
+		roadCard(),
+		src.node ? nodeCard(src.node) : "",
 		h("section", { class: "card" }, h("h2", {}, "Local authorities"),
 			h("p", { class: "small muted" }, "Alerts sheriffs, police and emergency managers sent for your exact spot in the last 3 days. FEMA shares these 24 hours late, so this is a look back, not a warning. For live ones, keep Emergency Alerts on in your phone and sign up with your county."),
 			feedList(src.local?.items || [], (a) => h("li", {}, h("b", {}, a.event), h("span", { class: "muted" }, ` · ${a.sender}`), a.active ? "" : h("span", { class: "muted small" }, " · ended"),
@@ -217,6 +247,21 @@ function agencyLinks() {
 	].filter(Boolean);
 	return h("div", { class: "small", style: "margin-top:.5rem" }, h("b", {}, `Agencies for ${p.county ? p.county + " County, " : ""}${p.state || "your area"}: `),
 		links.map(([t, u], i) => [i ? " · " : "", h("a", { href: u, target: "_blank", rel: "noopener" }, t)]));
+}
+
+function roadCard() {
+	const r = lastRoads(), fresh = r && Date.now() - r.at < 3 * 3600e3 && Math.abs(r.lat - report.place.lat) < 0.01 && Math.abs(r.lon - report.place.lon) < 0.01;
+	return h("section", { class: "card" }, h("h2", {}, "Road conditions"),
+		fresh && r.known ? h("p", {}, h("span", { class: `tag rd${r.n}` }, ROAD[r.n].name), h("span", { class: "small muted" }, ` checked ${ago(r.at)}`)) : h("p", { class: "small muted" }, "Pavement sensors, weather stations, warnings and the forecast, put together."),
+		h("a", { class: "btn", href: "#/roads" }, "Check the roads"));
+}
+
+function nodeCard(n) {
+	return h("section", { class: "card" }, h("h2", {}, "My node (SkywarnPlus-NG)"),
+		n.status.ok ? [feedList(n.items, (a) => h("li", {}, h("b", {}, a.title), h("span", { class: "muted" }, ` · ${a.severity}`), h("div", { class: "small muted" }, a.detail)), "All clear: your node has no active alerts."),
+			n.polled ? h("p", { class: "small muted" }, `Your node last checked ${ago(n.polled)}.`) : ""]
+			: h("p", { class: "small muted" }, "Your node didn't answer this time. ", h("a", { href: "#/settings" }, "Check its settings"), "."),
+		h("a", { class: "btn", href: `${feeds.nodeBase(load().node)}/`, target: "_blank", rel: "noopener" }, "Open the dashboard"));
 }
 
 function nuclearLine(n) {

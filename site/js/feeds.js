@@ -1,6 +1,7 @@
 // The live sources. Each returns { items, status } and never throws: a source that fails says so in its status.
 // Items: { cat, id, title, detail, time, lat, lon, geometry?, severity?, event?, url?, ... }
 import { getJson, miles } from "./util.js";
+import { pavement, skyScore } from "./roads.js";
 
 const NWS = "https://api.weather.gov";
 const USGS = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
@@ -351,4 +352,94 @@ export async function zipLookup(zip) {
 	const p = j.places?.[0];
 	if (!p) throw new Error("ZIP code not found");
 	return { lat: Number(p.latitude), lon: Number(p.longitude), label: `${p["place name"]}, ${p["state abbreviation"]} ${zip}` };
+}
+
+// ---- Roads: pavement sensors and weather stations (state DOTs and airports, by way of the Iowa Environmental
+// Mesonet), the Weather Service's alerts and its hourly forecast. The scoring is in roads.js ----
+const IEM = "https://mesonet.agron.iastate.edu/api/1/currents.json?network=";
+const iemCache = new Map();
+async function iem(network) {
+	const hit = iemCache.get(network);
+	if (hit && Date.now() - hit.at < 5 * 60e3) return hit.data;
+	const data = (await getJson(IEM + encodeURIComponent(network), {}, 40000)).data || [];
+	iemCache.set(network, { at: Date.now(), data });
+	return data;
+}
+
+// "070E23905RWS1RHS - 0.2 mi E of S CO US CDOT" is Colorado for highway 70, mile 239.05
+function siteName(name) {
+	const m = String(name || "").match(/^(\d{3})[NSEW](\d{3})(\d{2})/);
+	if (m) return `Highway ${Number(m[1])}, mile ${Number(m[2])}`;
+	return String(name || "Sensor").replace(/\s*\(\d+\)\s*$/, "").replace(/\s+\w\w US \w+$/, "").trim();
+}
+
+export async function roadReadings(lat, lon, state, radius = 60) {
+	const out = { pavement: fail("no US state"), stations: fail("no US state") };
+	if (!state) return out;
+	const get = async (kind, network) => {
+		try {
+			const items = [];
+			for (const r of await iem(network)) {
+				const dist = miles(lat, lon, r.lat, r.lon), time = Date.parse(r.utc_valid);
+				if (!(dist <= radius) || !(Date.now() - time < 2 * 3600e3)) continue;
+				const conds = [r.scond0, r.scond1, r.scond2, r.scond3].filter(Boolean), temps = [r.tsf0, r.tsf1, r.tsf2, r.tsf3].filter((t) => t != null && t > -60 && t < 170);
+				const pave = temps.length ? Math.min(...temps) : null, gust = r.gust != null && r.gust < 110 ? Math.round(r.gust * 1.151) : null;
+				let score = null, says = "";
+				if (kind === "pavement") {
+					for (const c of conds) {
+						const v = pavement(c, pave);
+						if (v != null && (score == null || v > score)) [score, says] = [v, c.toLowerCase()];
+					}
+				} else {
+					score = skyScore(r.wxcodes, r.tmpf, r.vsby);
+					says = r.wxcodes ? [r.wxcodes].flat().join(" ") : score != null ? "low visibility" : "";
+				}
+				items.push({ kind, id: r.station, title: siteName(r.name), lat: r.lat, lon: r.lon, dist, time, score, says, pave, air: r.tmpf, vis: r.vsby, gust });
+			}
+			return ok(items.sort((a, b) => a.dist - b.dist));
+		} catch (e) {
+			return fail(e);
+		}
+	};
+	[out.pavement, out.stations] = await Promise.all([get("pavement", `${state}_RWIS`), get("weather", `${state}_ASOS`)]);
+	return out;
+}
+
+export async function hourly(lat, lon) {
+	try {
+		const p = await getJson(`${NWS}/points/${lat.toFixed(4)},${lon.toFixed(4)}`);
+		return ok((await getJson(p.properties.forecastHourly)).properties?.periods || []);
+	} catch (e) {
+		return fail(e);
+	}
+}
+
+// ---- A SkywarnPlus-NG node's own alert list (its /api/status, which needs no login). The node has to allow this
+// site to read it, and an http address works only from the same network, where the browser asks first ----
+export function nodeBase(address) {
+	let a = String(address || "").trim();
+	if (!a) return "";
+	if (!/^https?:\/\//i.test(a)) a = `http://${a}`;
+	try {
+		const u = new URL(a);
+		if (!u.hostname) return "";
+		const path = u.pathname.replace(/\/(dashboard|alerts|api\/status)?\/?$/, "");
+		return `${u.origin}${path || (u.port === "8100" ? "" : "/skywarnplus-ng")}`;
+	} catch {
+		return "";
+	}
+}
+export async function node(address) {
+	const base = nodeBase(address);
+	if (!base) return fail("not a web address");
+	try {
+		const j = await getJson(`${base}/api/status`, { credentials: "omit", ...(base.startsWith("http:") ? { targetAddressSpace: "local" } : {}) }, 8000);
+		if (!Array.isArray(j.alerts)) throw new Error("that address isn't a SkywarnPlus-NG dashboard");
+		return { ...ok(j.alerts.slice(0, 60).map((a, i) => ({
+			cat: "weather", id: `node-${i}-${a.event}`, here: true, event: String(a.event || "Alert").replace(/\s*\([^)]*\)\s*$/, ""), title: String(a.event || "Alert"),
+			severity: a.severity || "Unknown", detail: a.headline || "", area: a.headline || "", zones: [], geometry: null,
+		}))), polled: j.last_poll || null };
+	} catch (e) {
+		return fail(e);
+	}
 }

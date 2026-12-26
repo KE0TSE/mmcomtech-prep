@@ -191,7 +191,7 @@ def library():
         try:
             path = out_dir / f"{d['id']}.pdf"
             body = path.read_bytes() if path.exists() else b""  # kept from an earlier run (the workflow's cache)
-            for url in [] if body.startswith(b"%PDF") else [d["url"], *d.get("mirrors", [])]:
+            for url in [] if body.startswith(b"%PDF") else [u for u in [d.get("url"), *d.get("mirrors", [])] if u]:
                 try:
                     body = get(url, timeout=180)
                     if body.startswith(b"%PDF"):
