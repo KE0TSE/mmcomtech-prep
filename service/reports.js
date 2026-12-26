@@ -9,7 +9,7 @@
 //   POST /v1/reports/remove            {id, token}: the sender takes theirs back
 //   POST /v1/reports/owner             {key: ADMIN_KEY, op: list|show|hide|delete|block, id} -> {reports}
 //
-// On when FLASHES, TURNSTILE_SECRET and RB_TURNSTILE_SITEKEY are set. REPORTS_ENABLED "0" turns it off at once.
+// On when FLASHES (or RB_DB), TURNSTILE_SECRET and RB_TURNSTILE_SITEKEY are set. REPORTS_ENABLED "0" turns it off at once.
 // REPORTS_APPROVE "1": a report waits for the owner before anyone sees it.
 //
 // No address is kept: a keyed hash of it limits how much one sender can do, and goes with the report. Spots are
@@ -41,16 +41,17 @@ export class LrRefusal extends Error {
 
 let lrReady = null;
 async function lrDb(env) {
-	lrReady ||= env.FLASHES.batch(LR_SCHEMA.map((q) => env.FLASHES.prepare(q))).catch((e) => {
+	const d = env.FLASHES || env.RB_DB;
+	lrReady ||= d.batch(LR_SCHEMA.map((q) => d.prepare(q))).catch((e) => {
 		lrReady = null;
 		throw e;
 	});
 	await lrReady;
-	return env.FLASHES;
+	return d;
 }
 
 export function lrConfig(env) {
-	const on = env.REPORTS_ENABLED !== "0" && !!env.FLASHES && !!env.TURNSTILE_SECRET && !!env.RB_TURNSTILE_SITEKEY;
+	const on = env.REPORTS_ENABLED !== "0" && !!(env.FLASHES || env.RB_DB) && !!env.TURNSTILE_SECRET && !!env.RB_TURNSTILE_SITEKEY;
 	return { enabled: on, siteKey: on ? env.RB_TURNSTILE_SITEKEY : null, approve: env.REPORTS_APPROVE === "1" };
 }
 
@@ -128,7 +129,7 @@ export async function lrPurge(d, now = Date.now()) {
 	]);
 }
 export async function lrScheduled(env) {
-	if (env.FLASHES) await lrPurge(await lrDb(env));
+	if (env.FLASHES || env.RB_DB) await lrPurge(await lrDb(env));
 }
 
 export async function lrList(env, url, now = Date.now()) {
