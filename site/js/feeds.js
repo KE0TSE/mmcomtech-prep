@@ -30,7 +30,7 @@ function nwsItem(f, here) {
 		cat: "weather", id: p.id || f.id, here,
 		event: p.event || "Alert", title: p.event || "Alert", severity: p.severity || "Unknown",
 		urgency: p.urgency, certainty: p.certainty,
-		detail: p.headline || p.areaDesc || "", area: p.areaDesc || "",
+		detail: p.headline || p.areaDesc || "", area: [...new Set((p.areaDesc || "").split(/;\s*/))].join("; "),
 		time: p.onset || p.effective || p.sent, ends: p.ends || p.expires,
 		instruction: p.instruction || "", description: p.description || "",
 		geometry: f.geometry || null, zones: p.affectedZones || [],

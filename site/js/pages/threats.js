@@ -78,10 +78,11 @@ function draw() {
 	map?.remove();
 	map = null;
 	if (!s.home) {
-		root.replaceChildren(h("div", { class: "card" },
+		root.replaceChildren(h("div", { class: "grid cols-main" }, h("div", { class: "card" },
 			h("h1", {}, "Set your location to start"),
 			h("p", {}, "The threat level is worked out for one place: your home, or wherever you are. It stays in this browser."),
-			h("a", { class: "btn primary", href: "#/settings" }, "Set the location")));
+			h("div", { class: "row" }, h("a", { class: "btn primary", href: "#/settings" }, "Set the location"), h("a", { class: "btn", href: "#/map" }, "See the live US map"))),
+			h("section", { class: "card" }, h("h2", {}, "National Terrorism Advisory System (DHS)"), ntasWidget())));
 		return;
 	}
 	if (!report) {
@@ -199,7 +200,7 @@ function sidePanels() {
 // DHS's own status widget (dhs.gov/ntas-widget): live from DHS, at least 170 px wide or its picture is cut off. Offline
 // it can't load, so only the list below it shows
 function ntasWidget() {
-	if (!navigator.onLine) return h("p", { class: "small muted" }, "The live DHS status needs a connection. From the site's last update:");
+	if (!navigator.onLine) return h("p", { class: "small muted" }, "The live DHS status needs a connection.");
 	return h("iframe", { class: "ntas", src: "https://www.dhs.gov/ntas/", title: "National Terrorism Advisory System", width: 170, height: 180, loading: "lazy", scrolling: "no" });
 }
 

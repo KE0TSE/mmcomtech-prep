@@ -6,7 +6,7 @@ import * as feeds from "../feeds.js";
 import { CIVIL } from "../threat.js";
 
 const EVERY = 5 * 60e3;
-const US = [[24.5, -125], [49.5, -66.5]];
+const US = [[25.5, -123], [48.5, -69]];
 const LAYERS = [
 	["alerts", "Weather alerts", "#f59e0b", true], ["radar", "Weather radar", "#22c55e", false], ["fire", "Wildfires", "#fb923c", true],
 	["quake", "Earthquakes", "#c084fc", true], ["volcano", "Volcanoes", "#f43f5e", true], ["storm", "Hurricanes", "#38bdf8", true],
@@ -44,7 +44,7 @@ export function render(el) {
 		box.textContent = "The map couldn't load.";
 		return;
 	}
-	map = L.map(box, { worldCopyJump: true }).fitBounds(US);
+	map = L.map(box, { worldCopyJump: true, zoomSnap: 0.5 }).fitBounds(US);
 	L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 17, attribution: "© OpenStreetMap contributors" }).addTo(map);
 	groups = {};
 	for (const [k] of LAYERS) {
@@ -119,7 +119,7 @@ async function refresh() {
 		quake: async () => {
 			const r = await feeds.usQuakes();
 			if (r.status.ok) draw("quake", (g) => r.items.forEach((q) => (q.layer = dot(q, Math.max(3, (q.mag || 2) * 2.2), "#c084fc").bindPopup(pop(q.title, [q.detail, ago(q.time)], q.url)).addTo(g))));
-			put(r.items.filter((q) => q.mag >= 4.5 && Date.now() - q.time < 2 * 86400e3).map((q) => ({ ...q, k: "quake", rank: (q.mag - 3) * (q.us ? 22 : 11), sub: `${q.detail} · ${ago(q.time)}` })));
+			put(r.items.filter((q) => q.mag >= (q.us ? 4 : 6.5) && Date.now() - q.time < 2 * 86400e3).map((q) => ({ ...q, k: "quake", rank: (q.mag - 3) * (q.us ? 22 : 11), sub: `${q.detail} · ${ago(q.time)}` })));
 			return r;
 		},
 		hazards: async () => {
