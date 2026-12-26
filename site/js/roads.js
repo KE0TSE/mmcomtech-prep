@@ -48,22 +48,6 @@ export function skyScore(codes, temp, vis) {
 	return s;
 }
 
-// States reuse sensor numbers, and the feed then shows the new position and readings under the old name and county: one
-// named for Loveland that sits by Steamboat Springs (and reads Steamboat's cold). One far from the middle of its named
-// county's others, by miles and by comparison, keeps its reading and loses its name
-export function misnamed(rows, miles) {
-	const mid = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-	const by = new Map(), out = new Set();
-	for (const r of rows) if (r.county && r.lat != null && r.lon != null) by.set(r.county, [...(by.get(r.county) || []), r]);
-	for (const list of by.values()) {
-		if (list.length < 4) continue;
-		const lat = mid(list.map((r) => r.lat)), lon = mid(list.map((r) => r.lon));
-		const far = list.map((r) => miles(lat, lon, r.lat, r.lon)), usual = mid(far);
-		list.forEach((r, i) => far[i] > 50 && far[i] > 3 * usual && out.add(r.station));
-	}
-	return out;
-}
-
 const FLOOR = [
 	[/ice storm warning|blizzard warning|snow squall warning|extreme wind warning/i, 4],
 	[/winter storm warning|lake effect snow warning|avalanche warning|flash flood (warning|emergency)|dust storm warning/i, 3],
@@ -102,7 +86,7 @@ export function rate(readings, alerts = [], now = Date.now()) {
 	if (average != null) why.push(`${used.length} nearby reading${used.length === 1 ? "" : "s"} average ${average.toFixed(1)} on a 0 to 4 scale.`);
 	if (worst && worst.score - 1 > score) {
 		score = worst.score - 1;
-		why.push(`Raised: ${worst.title} reports ${worst.says}, ${Math.round(worst.dist)} mi away.`);
+		why.push(`Raised: ${worst.title} reports ${worst.says}${worst.kind === "pavement" ? "" : `, ${Math.round(worst.dist)} mi away`}.`);
 	}
 	if (here[0] && here[0].floor > score) {
 		score = here[0].floor;

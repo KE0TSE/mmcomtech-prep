@@ -103,7 +103,7 @@ function show(out, p, place, read, alerts, hours, r, next) {
 	const rows = [...read.pavement.items.filter((x) => x.score != null || x.pave != null), ...read.stations.items.filter((x) => x.score != null)].sort((a, b) => a.dist - b.dist);
 	const list = h("section", { class: "card" }, h("h2", {}, "Readings nearby"),
 		rows.length ? h("ul", { class: "feed" }, rows.slice(0, 40).map((x) => h("li", {}, h("span", { class: "dot", style: `background:${x.score == null ? "#64748b" : COLORS[Math.round(x.score)]}` }), " ", h("b", {}, x.title),
-			h("div", { class: "small" }, line(x)), h("div", { class: "small muted" }, `${x.kind === "pavement" ? "Pavement sensor" : "Weather station"} · ${Math.round(x.dist)} mi ${bearing(p.lat, p.lon, x.lat, x.lon)} · ${ago(x.time)}`))))
+			h("div", { class: "small" }, line(x)), h("div", { class: "small muted" }, `${x.kind === "pavement" ? "In the pavement" : `Weather station · ${Math.round(x.dist)} mi ${bearing(p.lat, p.lon, x.lat, x.lon)}`} · ${ago(x.time)}`))))
 			: h("p", { class: "muted small" }, "None within 60 miles."));
 	const warn = alerts.items.filter((a) => alertFloor(a.event));
 	const box = h("div", { id: "roadmap", role: "region", "aria-label": "Road sensors map" });

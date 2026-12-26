@@ -1,7 +1,7 @@
 // The live sources. Each returns { items, status } and never throws: a source that fails says so in its status.
 // Items: { cat, id, title, detail, time, lat, lon, geometry?, severity?, event?, url?, ... }
-import { getJson, miles } from "./util.js";
-import { misnamed, pavement, skyScore } from "./roads.js";
+import { bearing, getJson, miles } from "./util.js";
+import { pavement, skyScore } from "./roads.js";
 
 const NWS = "https://api.weather.gov";
 const USGS = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
@@ -362,17 +362,8 @@ async function iem(network) {
 	const hit = iemCache.get(network);
 	if (hit && Date.now() - hit.at < 5 * 60e3) return hit.data;
 	const data = (await getJson(IEM + encodeURIComponent(network), {}, 40000)).data || [];
-	const wrong = misnamed(data, miles);
-	for (const r of data) if (wrong.has(r.station)) r.name = network.endsWith("RWIS") ? "Highway sensor" : "Weather station";
 	iemCache.set(network, { at: Date.now(), data });
 	return data;
-}
-
-// "070E23905RWS1RHS - 0.2 mi E of S CO US CDOT" is Colorado for highway 70, mile 239.05
-function siteName(name) {
-	const m = String(name || "").match(/^(\d{3})[NSEW](\d{3})(\d{2})/);
-	if (m) return `Highway ${Number(m[1])}, mile ${Number(m[2])}`;
-	return String(name || "Sensor").replace(/\s*\(\d+\)\s*$/, "").replace(/\s+\w\w US \w+$/, "").trim();
 }
 
 export async function roadReadings(lat, lon, state, radius = 60) {
@@ -396,7 +387,9 @@ export async function roadReadings(lat, lon, state, radius = 60) {
 					score = skyScore(r.wxcodes, r.tmpf, r.vsby);
 					says = r.wxcodes ? [r.wxcodes].flat().join(" ") : score != null ? "low visibility" : "";
 				}
-				items.push({ kind, id: r.station, title: siteName(r.name), lat: r.lat, lon: r.lon, dist, time, score, says, pave, air: r.tmpf, vis: r.vsby, gust });
+				items.push({ kind, id: r.station, 
+					// Road sensors go by where they are: Colorado renumbered many, and the feed shows their old names in new places
+					title: kind === "pavement" ? `Highway sensor ${Math.round(dist)} mi ${bearing(lat, lon, r.lat, r.lon)}` : String(r.name || "Weather station").toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()), lat: r.lat, lon: r.lon, dist, time, score, says, pave, air: r.tmpf, vis: r.vsby, gust });
 			}
 			return ok(items.sort((a, b) => a.dist - b.dist));
 		} catch (e) {
