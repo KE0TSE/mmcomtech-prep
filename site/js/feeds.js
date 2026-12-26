@@ -1,7 +1,7 @@
 // The live sources. Each returns { items, status } and never throws: a source that fails says so in its status.
 // Items: { cat, id, title, detail, time, lat, lon, geometry?, severity?, event?, url?, ... }
 import { getJson, miles } from "./util.js";
-import { misplaced, pavement, skyScore } from "./roads.js";
+import { misnamed, pavement, skyScore } from "./roads.js";
 
 const NWS = "https://api.weather.gov";
 const USGS = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
@@ -362,10 +362,10 @@ async function iem(network) {
 	const hit = iemCache.get(network);
 	if (hit && Date.now() - hit.at < 5 * 60e3) return hit.data;
 	const data = (await getJson(IEM + encodeURIComponent(network), {}, 40000)).data || [];
-	const wrong = misplaced(data, miles);
-	const good = data.filter((r) => !wrong.has(r.station));
-	iemCache.set(network, { at: Date.now(), data: good });
-	return good;
+	const wrong = misnamed(data, miles);
+	for (const r of data) if (wrong.has(r.station)) r.name = network.endsWith("RWIS") ? "Highway sensor" : "Weather station";
+	iemCache.set(network, { at: Date.now(), data });
+	return data;
 }
 
 // "070E23905RWS1RHS - 0.2 mi E of S CO US CDOT" is Colorado for highway 70, mile 239.05

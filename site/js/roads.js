@@ -48,9 +48,10 @@ export function skyScore(codes, temp, vis) {
 	return s;
 }
 
-// Some feeds list a sensor with the wrong position: a Loveland one drawn by Steamboat Springs, 75 miles off. One that is
-// far from the middle of its own county's others, by miles and by comparison, isn't trusted
-export function misplaced(rows, miles) {
+// States reuse sensor numbers, and the feed then shows the new position and readings under the old name and county: one
+// named for Loveland that sits by Steamboat Springs (and reads Steamboat's cold). One far from the middle of its named
+// county's others, by miles and by comparison, keeps its reading and loses its name
+export function misnamed(rows, miles) {
 	const mid = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 	const by = new Map(), out = new Set();
 	for (const r of rows) if (r.county && r.lat != null && r.lon != null) by.set(r.county, [...(by.get(r.county) || []), r]);
