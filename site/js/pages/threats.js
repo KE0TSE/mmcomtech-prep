@@ -4,6 +4,7 @@ import { load, save, saveLast, loadLast } from "../store.js";
 import * as feeds from "../feeds.js";
 import { ACTIONS, assess, LEVELS, CIVIL } from "../threat.js";
 import { showBanner } from "../app.js";
+import * as R from "../reports.js";
 import { lastRoads } from "./roads.js";
 import { ROAD } from "../roads.js";
 
@@ -193,6 +194,7 @@ function sidePanels() {
 			(nat.ntas || []).length ? feedList(nat.ntas, (n) => h("li", {}, h("b", {}, `${n.type}: `), n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, n.title) : n.title, h("div", { class: "small muted" }, `${n.issued ? "Issued " + when(n.issued) : ""}${n.expires ? " · expires " + when(n.expires) : ""}`), n.summary ? h("p", { class: "small" }, n.summary) : "", n.locations?.length ? h("p", { class: "small" }, h("b", {}, "Where: "), n.locations.join(", ")) : ""), "")
 				: h("p", { class: "small" }, nat.ntasNote || "No current NTAS advisory.", " ", h("a", { href: "https://www.dhs.gov/national-terrorism-advisory-system", target: "_blank", rel: "noopener" }, "Check DHS"))),
 		roadCard(),
+		R.wasOn() ? localsCard() : "",
 		src.node ? nodeCard(src.node) : "",
 		h("section", { class: "card" }, h("h2", {}, "Local authorities"),
 			h("p", { class: "small muted" }, "Alerts sheriffs, police and emergency managers sent for your exact spot in the last 3 days. FEMA shares these 24 hours late, so this is a look back, not a warning. For live ones, keep Emergency Alerts on in your phone and sign up with your county."),
@@ -254,6 +256,18 @@ function roadCard() {
 	return h("section", { class: "card" }, h("h2", {}, "Road conditions"),
 		fresh && r.known ? h("p", {}, h("span", { class: `tag rd${r.n}` }, ROAD[r.n].name), h("span", { class: "small muted" }, ` checked ${ago(r.at)}`)) : h("p", { class: "small muted" }, "Pavement sensors, weather stations, warnings and the forecast, put together."),
 		h("a", { class: "btn", href: "#/roads" }, "Check the roads"));
+}
+
+// What people nearby have reported. Never part of the level
+function localsCard() {
+	const box = h("div", {}, h("p", { class: "small muted" }, "Looking…"));
+	const { lat, lon } = report.place;
+	R.near(lat, lon, 25).then((list) => {
+		const open = list.filter((r) => !r.cleared);
+		box.replaceChildren(open.length ? h("ul", { class: "feed" }, open.slice(0, 4).map((r) => h("li", {}, h("span", { class: "dot", style: `background:${(R.KINDS[r.kind] || R.KINDS.other).color}` }), " ", h("b", {}, r.type && r.type !== "Other" ? r.type : (R.KINDS[r.kind] || R.KINDS.other).name), h("div", { class: "small" }, r.text), h("div", { class: "small muted" }, `Not verified · ${ago(r.seen)}`))))
+			: h("p", { class: "small muted" }, "Nothing reported within 25 miles."));
+	}).catch((e) => box.replaceChildren(h("p", { class: "small muted" }, e.message)));
+	return h("section", { class: "card" }, h("h2", {}, "Reports from Locals"), box, h("a", { class: "btn", href: "#/reports", style: "margin-top:.5rem" }, "See all or report something"));
 }
 
 function nodeCard(n) {

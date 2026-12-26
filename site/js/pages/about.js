@@ -5,6 +5,7 @@ import { LEVELS } from "../threat.js";
 const SOURCES = [
 	["USGS and NHC", "Elevated volcanoes; active hurricanes", "Live map"],
 	["Iowa Environmental Mesonet", "NEXRAD radar; state highway pavement sensors (RWIS); airport weather stations", "Live map, Roads"],
+	["People near you", "Reports from Locals, on MM ComTech's own service", "What locals say they see. Not verified, and never part of the threat level or the road rating"],
 	["Your own SkywarnPlus-NG node", "Its public alert list, if you add its address", "My node; stands in when the Weather Service doesn't answer"],
 	["National Weather Service (NOAA)", "api.weather.gov", "Watches, warnings and advisories for your location and state, including civil, hazmat, nuclear plant and evacuation messages"],
 	["FEMA IPAWS archive", "OpenFEMA IpawsArchivedAlerts", "Alerts local authorities (sheriffs, police, county and state emergency management) sent to phones and broadcast for your spot, published 24 hours late"],
@@ -49,7 +50,7 @@ export function render(el) {
 			h("h2", {}, "Sources"),
 			h("div", { class: "tbl-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Who"), h("th", {}, "Feed"), h("th", {}, "Used for"))),
 				h("tbody", {}, SOURCES.map((r) => h("tr", {}, r.map((c) => h("td", {}, c))))))),
-			h("p", { class: "small muted", style: "margin-top:.75rem" }, "Your location and plan stay in your browser. The app asks each source only for what it needs (your coordinates or state). Not an official warning service: always follow local officials.")),
+			h("p", { class: "small muted", style: "margin-top:.75rem" }, "Your location and plan stay in your browser. The app asks each source only for what it needs (your coordinates or state). Reports from Locals is asked with your spot rounded to about 7 miles, and a report you send carries its place rounded to about half a mile. Not an official warning service: always follow local officials.")),
 		h("section", { class: "card", style: "margin-top:1rem" },
 			h("h2", {}, "MM ComTech"),
 			h("p", {}, "Built by KE0TSE (Mountain Man ComTech). Radio firmware and the web flasher: ", h("a", { href: "https://ke0tse.github.io/RadioFoundry/" }, "MM ComTech flasher"), ". Support the work on ", h("a", { href: "https://ko-fi.com/ke0tse" }, "Ko-fi"), ".")),

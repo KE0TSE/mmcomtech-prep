@@ -5,13 +5,15 @@ import { ACTIONS, LEVELS } from "./threat.js";
 import * as threats from "./pages/threats.js";
 import * as livemap from "./pages/map.js";
 import * as roads from "./pages/roads.js";
+import * as reports from "./pages/reports.js";
+import { config as reportsConfig, wasOn } from "./reports.js";
 import * as plan from "./pages/plan.js";
 import * as library from "./pages/library.js";
 import * as comms from "./pages/comms.js";
 import * as settings from "./pages/settings.js";
 import * as about from "./pages/about.js";
 
-const PAGES = { "": threats, map: livemap, roads, plan, library, comms, settings, about };
+const PAGES = { "": threats, map: livemap, roads, reports, plan, library, comms, settings, about };
 const app = $("#app");
 let current = null;
 
@@ -98,5 +100,10 @@ threats.startWatch();
 if ("serviceWorker" in navigator) {
 	navigator.serviceWorker.register("sw.js").catch(() => { /* works without it, just not offline */ });
 }
+
+// Reports from Locals joins the menu once its service answers that it's on
+const tab = $("#tab-reports");
+tab.hidden = !wasOn();
+reportsConfig().then((c) => (tab.hidden = !c.enabled)).catch(() => { /* no answer: as it was last time */ });
 
 route();

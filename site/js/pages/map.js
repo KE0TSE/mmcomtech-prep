@@ -4,6 +4,7 @@ import { h, ago, when, esc, miles } from "../util.js";
 import { load, save } from "../store.js";
 import * as feeds from "../feeds.js";
 import { CIVIL } from "../threat.js";
+import * as R from "../reports.js";
 
 const EVERY = 5 * 60e3;
 const US = [[25.5, -123], [48.5, -69]];
@@ -11,7 +12,7 @@ const LAYERS = [
 	["alerts", "Weather alerts", "#f59e0b", true], ["radar", "Weather radar", "#22c55e", false], ["fire", "Wildfires", "#fb923c", true],
 	["quake", "Earthquakes", "#c084fc", true], ["volcano", "Volcanoes", "#f43f5e", true], ["storm", "Hurricanes", "#38bdf8", true],
 	["tfr", "Flight restrictions", "#94a3b8", false], ["nuclear", "Nuclear plants", "#34d399", false],
-	["local", "Local alerts (a day old)", "#fda4af", false], ["mine", "Home and rally points", "#3aa0ff", true],
+	["local", "Local alerts (a day old)", "#fda4af", false], ...(R.wasOn() ? [["people", "Reports from Locals (not verified)", "#fef08a", true]] : []), ["mine", "Home and rally points", "#3aa0ff", true],
 ];
 let root = null, map = null, groups = {}, timer = null, items = [], filter = "all", at = 0, status = {}, run = 0, listEl = null, noteEl = null;
 
@@ -152,6 +153,10 @@ async function refresh() {
 			return r;
 		},
 	};
+	if (R.wasOn()) R.everywhere().then((all) => draw("people", (g) => all.filter((r) => !r.cleared).forEach((r) => {
+		const K = R.KINDS[r.kind] || R.KINDS.other;
+		dot(r, 6, K.color).bindPopup(pop(`${K.name}${r.type ? `: ${r.type}` : ""}`, [r.text, r.where, `${ago(r.seen)} · from a local, not verified`])).addTo(g);
+	}))).catch(() => { /* the rest of the map goes on */ });
 	draw("radar", (g) => L.tileLayer("https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png", { opacity: 0.6, maxZoom: 17, maxNativeZoom: 12, attribution: "Radar: Iowa Environmental Mesonet" }).addTo(g));
 
 	function draw(k, fn) {

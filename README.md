@@ -6,6 +6,7 @@ A free preparedness web app from MM ComTech (KE0TSE). It works on a phone or com
 - **Live map:** the whole country at once: Weather Service alerts, radar, wildfires, earthquakes, volcanoes, hurricanes, flight restrictions and nuclear plants, with a list of the biggest ones.
 - **Bug-out plan:** pick the level that means leave, rally points with directions, a go-bag checklist, print it all.
 - **Roads:** conditions near you now and for the next 12 hours, from highway pavement sensors, weather stations, warnings and the forecast (rules in `site/js/roads.js`).
+- **Reports from Locals:** a form for what people see near them (closures, disasters, police or government activity, outages) and the list and map of it. The service is `service/reports.js`, part of the MM ComTech Cloudflare Worker; its switches are in the comment at the top.
 - **Library:** survival manuals and government guides to save for offline use, a private place for your own files (kept in the browser), and quick guides built in.
 - **SkywarnPlus-NG:** optional; reads your own node's public alert list once the node allows it (Settings has the steps).
 - **Comms:** a PACE family comms plan, frequency charts (FRS/GMRS, MURS, CB, NOAA, marine, ham calling), repeater links, a CHIRP file to program radios, Meshtastic setup and a private channel key maker.
@@ -29,7 +30,7 @@ Each run of the workflow fetches the feeds browsers aren't allowed to read direc
 | `site/js/feeds.js` | Every live source the browser reads |
 | `site/js/threat.js` | The threat level rules |
 | `site/data/library-sources.json` | The library list; add a document here |
-| `tests/` | `node --test tests/threat.test.mjs tests/roads.test.mjs` and `python3 tests/feeds_test.py` |
+| `tests/` | `node --test tests/threat.test.mjs tests/roads.test.mjs tests/reports.test.mjs` and `python3 tests/feeds_test.py` |
 | `tools/fetch_data.py` | The workflow's fetch step (Python 3, no packages) |
 
 To try it on your computer: `cd site` then `python -m http.server 8000` and open http://localhost:8000.
