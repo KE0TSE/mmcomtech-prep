@@ -1,7 +1,7 @@
 // The app: pages by the address's #, the bug-out banner, the background check and the offline worker
 import { h, $ } from "./util.js";
 import { load } from "./store.js";
-import { LEVELS } from "./threat.js";
+import { ACTIONS, LEVELS } from "./threat.js";
 import * as threats from "./pages/threats.js";
 import * as plan from "./pages/plan.js";
 import * as library from "./pages/library.js";
@@ -31,7 +31,7 @@ function route() {
 window.addEventListener("hashchange", route);
 
 // The banner over every page when the level reaches the bug-out level (or a shelter warning is in force)
-let lastAlerted = 0;
+let lastAlerted = "";
 export function showBanner(report) {
 	const s = load();
 	const el = $("#bugout");
@@ -39,7 +39,9 @@ export function showBanner(report) {
 		el.hidden = true;
 		return;
 	}
-	const shelter = report.action?.kind === "shelter" && report.level < 5;
+	// A shelter or higher-ground warning always comes before "go", whatever the level or a level set by hand
+	const stay = report.action && report.action.kind !== "leave" ? ACTIONS[report.action.kind] : null;
+	const shelter = !!stay;
 	const go = report.level >= s.bugout && !shelter;
 	if (!go && !shelter) {
 		el.hidden = true;
@@ -47,18 +49,18 @@ export function showBanner(report) {
 	}
 	el.style.background = shelter ? "var(--l4)" : "var(--l5)";
 	el.replaceChildren(
-		h("span", {}, shelter ? `SHELTER NOW: ${report.action.event}. Stay where you are, get to the safest room.`
+		h("span", {}, shelter ? `${stay.head}: ${report.action.event}. ${stay.say}`
 			: `BUG-OUT LEVEL ${report.level} (${LEVELS[report.level].name}). ${report.action?.event ? report.action.event + ". " : ""}Go to your rally point by your planned route.`),
 		h("a", { class: "btn", href: "#/plan", style: "background:#1b0606;color:#fff;border-color:#1b0606" }, "Open the plan"),
 	);
 	el.hidden = false;
-	const key = report.level * 10 + (shelter ? 1 : 0);
+	const key = `${report.level} ${report.action?.kind || ""} ${report.action?.event || ""}`;
 	if (key !== lastAlerted) {
 		lastAlerted = key;
 		if (s.sound) tone();
 		if (s.notify && "Notification" in window && Notification.permission === "granted") {
 			try {
-				new Notification(shelter ? "Shelter now" : "Bug-out level reached", { body: el.firstChild.textContent, icon: "icons/icon-192.png", tag: "mmct-level" });
+				new Notification(shelter ? stay.head : "Bug-out level reached", { body: el.firstChild.textContent, icon: "icons/icon-192.png", tag: "mmct-level" });
 			} catch { /* some browsers need the worker for this */ }
 		}
 	}

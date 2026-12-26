@@ -2,7 +2,7 @@
 import { h, ago, when, bearing } from "../util.js";
 import { load, save, saveLast, loadLast } from "../store.js";
 import * as feeds from "../feeds.js";
-import { assess, LEVELS, CIVIL } from "../threat.js";
+import { ACTIONS, assess, LEVELS, CIVIL } from "../threat.js";
 import { showBanner } from "../app.js";
 
 const EVERY = 5 * 60e3;
@@ -85,7 +85,7 @@ function draw() {
 			h("span", { class: "pts" }, `+${r.points}`))))
 		: h("p", { class: "muted" }, "Nothing nearby adds to the level.");
 	const action = report.action ? h("div", { class: "note" },
-		h("b", {}, report.action.kind === "leave" ? `${report.action.event}: officials say leave.` : `${report.action.event}: shelter where you are.`),
+		h("b", {}, `${report.action.event}: ${ACTIONS[report.action.kind].short}`),
 		report.action.instruction ? h("p", { class: "small", style: "margin:.4rem 0 0" }, report.action.instruction) : "") : "";
 
 	const levelCard = h("section", { class: "card" },
@@ -93,7 +93,7 @@ function draw() {
 			h("div", { class: `num lv${report.level}`, "aria-label": `Threat level ${report.level} of 5` }, String(report.level)),
 			h("div", {},
 				h("div", { class: "name" }, `${L.name}${report.manual ? " (set by hand)" : ""}`),
-				h("div", { class: "muted" }, L.what),
+				h("div", { class: "muted" }, report.action && report.action.kind !== "leave" ? ACTIONS[report.action.kind].say : L.what),
 				h("div", { class: "small muted" }, `${report.place?.city ? `Near ${report.place.city}, ${report.place.state}` : s.home.label || ""} · score ${report.score} · checked ${ago(report.at)}`))),
 		scale,
 		h("div", { class: "small muted" }, `Bug-out level: ${s.bugout} (${LEVELS[s.bugout].name}). Change it on the Bug-out plan page.`),

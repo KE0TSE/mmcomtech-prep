@@ -12,20 +12,34 @@ export const LEVELS = [
 
 // Official warnings that mean leave, and those that mean get to shelter where you are. A shelter warning never says
 // leave: leaving during a tornado warning or a shelter-in-place order is the dangerous choice
-const LEAVE = new Set(["Evacuation Immediate", "Nuclear Power Plant Warning", "Radiological Hazard Warning", "Fire Warning",
-	"Tsunami Warning", "Volcano Warning"]);
+const LEAVE = new Set(["Evacuation Immediate", "Fire Warning", "Tsunami Warning", "Volcano Warning"]);
+// Nuclear and radiological: inside is safest until officials say otherwise (Ready.gov), so shelter, unless the alert
+// itself says evacuate
+const NUCLEAR = new Set(["Nuclear Power Plant Warning", "Radiological Hazard Warning"]);
+// Rising water: up, not "stay where you are"
+const HIGH_GROUND = new Set(["Storm Surge Warning", "Flash Flood Emergency"]);
 const SHELTER = new Set(["Shelter In Place Warning", "Tornado Warning", "Extreme Wind Warning", "Hazardous Materials Warning",
-	"Civil Danger Warning", "Law Enforcement Warning", "Earthquake Warning", "Hurricane Warning", "Storm Surge Warning",
-	"Flash Flood Emergency", "Dust Storm Warning", "Avalanche Warning", "Local Area Emergency", "Civil Emergency Message",
+	"Civil Danger Warning", "Law Enforcement Warning", "Earthquake Warning", "Hurricane Warning", "Dust Storm Warning", "Avalanche Warning", "Local Area Emergency", "Civil Emergency Message",
 	"Blizzard Warning", "Ice Storm Warning"]);
+
+// What to do, by kind: the banner and the threat page say the same
+export const ACTIONS = {
+	leave: { head: "LEAVE NOW", say: "Officials say leave. Go to your rally point by your planned route.", short: "officials say leave." },
+	shelter: { head: "SHELTER NOW", say: "Get to the safest room and stay there unless officials tell you to leave.", short: "shelter where you are, unless officials tell you to leave." },
+	high: { head: "FLOOD DANGER", say: "Get to higher ground now. Never walk or drive through flood water. Follow any evacuation order.", short: "get to higher ground, and follow any evacuation order." },
+};
+const RANK = { high: 1, shelter: 2, leave: 3 };
+const saysEvacuate = (text) => /evacuat/i.test(text) && !/(do not|don't|not) evacuat|shelter in place|stay (inside|indoors)/i.test(text);
 export const CIVIL = new Set(["Evacuation Immediate", "Nuclear Power Plant Warning", "Radiological Hazard Warning",
 	"Shelter In Place Warning", "Hazardous Materials Warning", "Civil Danger Warning", "Law Enforcement Warning",
 	"Local Area Emergency", "Civil Emergency Message", "Fire Warning"]);
 
 const SEV = { Extreme: 30, Severe: 18, Moderate: 8, Minor: 3, Unknown: 3 };
 // Local authorities' alerts (IPAWS) by their SAME event code: leave, shelter, or tell (missing persons, tests: no points)
-const SAME_LEAVE = new Set(["EVI", "NUW", "RHW", "FRW", "TSW", "VOW"]);
-const SAME_SHELTER = new Set(["SPW", "CDW", "LEW", "HMW", "CEM", "LAE", "TOR", "EWW", "EQW", "SSW", "FFW"]);
+const SAME_LEAVE = new Set(["EVI", "FRW", "TSW", "VOW"]);
+const SAME_NUCLEAR = new Set(["NUW", "RHW"]);
+const SAME_HIGH = new Set(["SSW", "FFW"]);
+const SAME_SHELTER = new Set(["SPW", "CDW", "LEW", "HMW", "CEM", "LAE", "TOR", "EWW", "EQW"]);
 const SAME_INFO = new Set(["CAE", "ADR", "BLU", "DMO", "RWT", "RMT", "NPT", "NMN", "MEP"]);
 
 function quakePoints(q) {
@@ -55,19 +69,22 @@ export function assess(sources, override = 0) {
 		if (points >= 0.5) reasons.push({ cat, title, points: Math.round(points), detail });
 	};
 
+	// The strongest instruction wins: leave, then shelter, then higher ground
+	const act = (kind, event, instruction) => {
+		floor = Math.max(floor, kind === "leave" ? 5 : 4);
+		if (!action || RANK[kind] > RANK[action.kind]) action = { kind, event, instruction };
+	};
+
 	// Weather Service alerts: those at the location count in full, the rest of the state's a little (up to 10)
 	let stateTotal = 0;
 	for (const a of sources.weather?.items || []) {
 		const pts = SEV[a.severity] ?? 3;
 		if (a.here) {
 			add(CIVIL.has(a.event) ? "civil" : "weather", a.event, pts, a.area);
-			if (LEAVE.has(a.event)) {
-				floor = 5;
-				action = { kind: "leave", event: a.event, instruction: a.instruction };
-			} else if (SHELTER.has(a.event) && floor < 4) {
-				floor = 4;
-				action = action?.kind === "leave" ? action : { kind: "shelter", event: a.event, instruction: a.instruction };
-			}
+			if (LEAVE.has(a.event)) act("leave", a.event, a.instruction);
+			else if (NUCLEAR.has(a.event)) act(saysEvacuate(`${a.instruction || ""} ${a.description || ""}`) ? "leave" : "shelter", a.event, a.instruction);
+			else if (HIGH_GROUND.has(a.event)) act("high", a.event, a.instruction);
+			else if (SHELTER.has(a.event)) act("shelter", a.event, a.instruction);
 		} else {
 			stateTotal += pts / 4;
 		}
@@ -80,13 +97,11 @@ export function assess(sources, override = 0) {
 		const pts = (SEV[a.severity] ?? 3) * (a.active ? 1 : 1 / 3);
 		add("local", `${a.event} (${a.sender || "local authority"})`, pts, a.area);
 		if (!a.active) continue;
-		if (SAME_LEAVE.has(a.code) || /evacuat/i.test(`${a.event} ${a.title}`)) {
-			floor = 5;
-			action = { kind: "leave", event: `${a.event} from ${a.sender}`, instruction: a.instruction };
-		} else if (SAME_SHELTER.has(a.code) || /shelter in place|lockdown/i.test(`${a.event} ${a.title}`)) {
-			if (floor < 4) floor = 4;
-			action = action?.kind === "leave" ? action : { kind: "shelter", event: `${a.event} from ${a.sender}`, instruction: a.instruction };
-		}
+		const from = `${a.event} from ${a.sender}`, head = `${a.event} ${a.title}`;
+		if (SAME_LEAVE.has(a.code) || /evacuat/i.test(head)) act("leave", from, a.instruction);
+		else if (SAME_NUCLEAR.has(a.code)) act(saysEvacuate(`${a.instruction || ""} ${a.detail || ""}`) ? "leave" : "shelter", from, a.instruction);
+		else if (SAME_SHELTER.has(a.code) || /shelter in place|lockdown/i.test(head)) act("shelter", from, a.instruction);
+		else if (SAME_HIGH.has(a.code)) act("high", from, a.instruction);
 	}
 
 	// DHS NTAS: an Imminent Alert names a credible, specific and impending threat; an Elevated Alert a credible one.
@@ -119,6 +134,8 @@ export function assess(sources, override = 0) {
 	const score = reasons.reduce((n, r) => n + r.points, 0);
 	let level = score >= 70 ? 5 : score >= 45 ? 4 : score >= 25 ? 3 : score >= 10 ? 2 : 1;
 	level = Math.max(level, floor);
+	// Level 5 says leave: the score alone never gets there while a warning says shelter or higher ground
+	if (action && action.kind !== "leave") level = Math.min(level, 4);
 	const manual = override > level ? override : 0;
 	if (manual) level = manual;
 	reasons.sort((a, b) => b.points - a.points);

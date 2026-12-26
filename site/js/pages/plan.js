@@ -37,7 +37,7 @@ export function render(el) {
 				h("h2", {}, "When to go"),
 				h("p", { class: "muted" }, r ? `Now: level ${r.level}, ${LEVELS[r.level].name}.` : "No check yet: set your location in Settings."),
 				h("label", { for: "bo" }, "Bug out at"), threshold,
-				h("p", { class: "small muted", style: "margin-top:.5rem" }, "An official evacuation order, or a nuclear power plant or radiological warning for your location, puts the level at 5 whatever the score. A tornado, shelter-in-place or hazmat warning means stay and shelter: the app says so instead of telling you to leave."),
+				h("p", { class: "small muted", style: "margin-top:.5rem" }, "An official evacuation order for your location puts the level at 5 whatever the score. A tornado, shelter-in-place, hazmat or nuclear warning means stay and shelter, and a storm surge or flash flood emergency means higher ground: the app says so instead of telling you to bug out, unless officials say evacuate."),
 				levels),
 			h("section", { class: "card" },
 				h("h2", {}, "Set the level by hand"),
