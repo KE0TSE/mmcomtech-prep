@@ -145,3 +145,18 @@ body.wide main { max-width: 1700px; }
 /* Library sections */
 .lib-cat { border-top: 1px solid var(--line); padding: .6rem 0; }
 .lib-cat > summary { font-weight: 700; cursor: pointer; }
+
+/* Device-local date and the forecast for the saved home. */
+#local-clock {font-size:.86rem;color:var(--green);font-variant-numeric:tabular-nums}
+#local-weather {display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .9rem;max-width:1168px;
+ margin:.8rem auto 0;padding:.65rem 1rem;border:1px solid var(--line);border-left:3px solid var(--blue);
+ border-radius:var(--radius);background:var(--panel);font-size:.9rem;overflow-wrap:anywhere}
+#local-weather b {color:var(--blue)}
+#local-weather .wx-line {flex:1 1 auto}
+#local-weather .wx-refresh {padding:.3rem .65rem;font-size:.85rem}
+#local-weather [hidden] {display:none}
+@media(max-width:1200px){#local-weather {margin-inline:1rem}}
+@media(max-width:860px){#local-clock {order:4;flex:1 0 100%}#local-weather .wx-line:not(:empty) {flex-basis:100%}}
+@media print {#local-weather {display:none}}
+
+#local-weather[hidden] {display:none}

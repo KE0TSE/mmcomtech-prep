@@ -12,6 +12,7 @@ export function render(el) {
 	const lon = h("input", { id: "lon", value: s.home?.lon ?? "", size: 10, "aria-label": "Longitude" });
 	const set = (home) => {
 		save({ home });
+		window.dispatchEvent(new Event("mmct-home"));
 		msg.textContent = `Location set: ${home.label}. Checking threats…`;
 		check().then(() => (msg.textContent = `Location set: ${home.label}.`));
 		lat.value = home.lat;
@@ -33,6 +34,7 @@ export function render(el) {
 	const file = h("input", { type: "file", accept: ".json,application/json", onchange: async (e) => {
 		try {
 			importJson(await e.target.files[0].text());
+			window.dispatchEvent(new Event("mmct-home"));
 			msg.textContent = "Plan loaded.";
 			render(el);
 		} catch (err) {

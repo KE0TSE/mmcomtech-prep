@@ -95,6 +95,11 @@ window.addEventListener("online", net);
 window.addEventListener("offline", net);
 net();
 
+// Keep the clock and local weather outside the page router.
+import("./local.js").then(m => m.initLocal()).catch(() => {
+	document.getElementById("local-weather").hidden = true;
+});
+
 // The background check: every 5 minutes while the app is open, on any page
 threats.startWatch();
 

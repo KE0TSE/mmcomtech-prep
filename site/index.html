@@ -26,9 +26,16 @@
 		<a href="#/radio" data-page="radio">Web Flasher/CPS</a>
 		<a href="#/settings" data-page="settings">Settings</a>
 	</nav>
+	<time id="local-clock" aria-label="Local date and time"></time>
 	<span id="net" class="net" title="Connection"></span>
 </header>
 <div id="bugout" class="bugout" hidden role="alert"></div>
+<section id="local-weather" aria-label="Local weather">
+	<b>NWS hourly forecast</b><strong class="wx-place"></strong>
+	<span class="wx-line" aria-live="polite"></span>
+	<button type="button" class="wx-refresh" hidden>Refresh</button>
+	<a href="#/settings">Set your location</a>
+</section>
 <main id="app" tabindex="-1"></main>
 <footer class="foot">
 	<p>Not an official warning service. Follow orders from local officials; in an emergency call 911. Data: NWS, USGS, NIFC, FEMA, NOAA SWPC, CISA, FAA, NHC, Iowa Environmental Mesonet, OpenStreetMap.</p>
