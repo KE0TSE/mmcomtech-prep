@@ -38,4 +38,10 @@ To try it on your computer: `cd site` then `python -m http.server 8000` and open
 
 ## License
 
-MIT (LICENSE). Leaflet is BSD-2-Clause (`site/vendor/leaflet/LICENSE`). Map data © OpenStreetMap contributors. Library documents belong to their publishers. Add only ones that may be shared: marked for public release, in the public domain, or allowed by their owner's notice.
+Joseph Bay (KE0TSE) reserves rights to new original work added after
+[cffdbe13](https://github.com/KE0TSE/mmcomtech-prep/commit/cffdbe13ac610710d7139a3a09060440bf85b126)
+unless expressly licensed otherwise. Existing MIT-licensed code remains under MIT.
+See [LICENSE](LICENSE) for the scope of each license and the original MIT notice.
+
+Leaflet is BSD-2-Clause (`site/vendor/leaflet/LICENSE`). Map data © OpenStreetMap contributors.
+Library documents belong to their publishers. Add only documents that may be shared.

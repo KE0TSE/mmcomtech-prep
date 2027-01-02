@@ -1,3 +1,32 @@
+MM ComTech Prep
+Copyright (c) 2027 Joseph Bay (KE0TSE), Mountain Man ComTech
+
+New original work
+
+All rights reserved for new original code and documentation owned by Joseph
+Bay and first added after commit cffdbe13ac610710d7139a3a09060440bf85b126
+in KE0TSE/mmcomtech-prep, unless expressly licensed otherwise. This applies
+only to the new material in a modified file. You may access and use the
+published site, including installing and caching it for offline use as
+provided by the site. No additional rights to copy, modify, redistribute,
+sublicense or sell the new material are granted by this notice. This does
+not limit rights under applicable law, GitHub's terms or separate licenses.
+
+Previously released work
+
+The MIT license below continues to cover all material released under it
+through the commit identified above, including that material where it
+appears in later versions. Keep the original notice with copies or
+substantial portions of that software.
+
+Third-party materials
+
+Third-party code, data, maps and documents retain their own terms. Preserve
+applicable notices, including the Leaflet license under vendor/leaflet/
+in the published site and the OpenStreetMap contributor attribution.
+
+------------------------------------------------------------------------
+
 MIT License
 
 Copyright (c) 2026 Joseph Bay (KE0TSE), Mountain Man ComTech
